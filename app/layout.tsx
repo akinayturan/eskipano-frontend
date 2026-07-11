@@ -8,7 +8,13 @@ export const metadata: Metadata = {
     default: "Eski Pano",
     template: "%s | Eski Pano"
   },
-  description: "Nostalji, eski yaşam kültürü, objeler, teknoloji mirası ve damak hafızası yazıları."
+  description: "Retro, tarih ve nostaljik hikayeleri Türkçe, İngilizce ve Brezilya Portekizcesiyle sunan üç dilli yayın.",
+  openGraph: {
+    type: "website",
+    siteName: "Eski Pano",
+    title: "Eski Pano",
+    description: "Retro, History & Vintage Stories."
+  }
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -22,9 +28,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <nav className="nav" aria-label="Ana menü">
               <Link href="/">Yazılar</Link>
-              <Link href="/category/taste-of-memory">Damak Hafızası</Link>
-              <Link href="/category/object-stories">Obje Hikayeleri</Link>
-              <Link href="/category/tech-heritage">Teknoloji Mirası</Link>
+              <Link href="/about-us">Hakkımızda</Link>
+              <Link href="/contact">İletişim</Link>
             </nav>
           </div>
         </header>

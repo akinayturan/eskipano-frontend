@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getPost } from "@/lib/api";
+import { SiteSidebar } from "@/components/SiteSidebar";
+import { contentParts, getPost, mediaUrl, plainText, primaryTitle, titleParts, type Post } from "@/lib/api";
+import { getCategories, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +16,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   try {
     const post = await getPost(slug);
-    const title = post.seoTitle || post.title;
-    const description = post.seoDescription || post.excerpt || undefined;
-    const image = post.featuredImage?.publicUrl;
+    const title = post.seoTitle || primaryTitle(post);
+    const content = contentParts(post);
+    const description = post.seoDescription || post.excerpt || (content.tr ? plainText(content.tr, 155) : undefined);
+    const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : undefined;
 
     return {
       title,
@@ -28,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         description,
         type: "article",
         publishedTime: post.publishedAt ?? undefined,
-        images: image ? [{ url: image, alt: post.featuredImage?.altText ?? post.title }] : undefined
+        images: image ? [{ url: image, alt: post.featuredImage?.altText ?? primaryTitle(post) }] : undefined
       }
     };
   } catch {
@@ -39,6 +42,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PostPage({ params }: Props) {
   const { slug } = await params;
   let post;
+  const [posts, categories] = await Promise.all([
+    getPosts({ take: 12 }).catch(() => []),
+    getCategories().catch(() => [])
+  ]);
 
   try {
     post = await getPost(slug);
@@ -46,24 +53,57 @@ export default async function PostPage({ params }: Props) {
     notFound();
   }
 
+  const titles = titleParts(post);
+  const contents = contentParts(post);
+
   return (
-    <article className="article">
-      <p className="article-meta">
-        {post.publishedAt ? new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(post.publishedAt)) : null}
-      </p>
-      <h1>{post.title}</h1>
-      {post.excerpt ? <p className="article-excerpt">{post.excerpt}</p> : null}
-      {post.featuredImage?.publicUrl ? (
-        <Image
-          className="article-cover"
-          src={post.featuredImage.publicUrl}
-          alt={post.featuredImage.altText ?? post.title}
-          width={1200}
-          height={750}
-          priority
-        />
-      ) : null}
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: post.content }} />
-    </article>
+    <div className="content-with-sidebar">
+      <article className="article">
+        <p className="article-meta">
+          {post.publishedAt ? new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(post.publishedAt)) : null}
+        </p>
+        <h1>{titles.tr}</h1>
+        <div className="article-title-translations" aria-label="Diğer dillerde başlıklar">
+          {titles.en ? <p>🇬🇧 {titles.en}</p> : null}
+          {titles.pt ? <p>🇧🇷 {titles.pt}</p> : null}
+        </div>
+        {post.excerpt ? <p className="article-excerpt">{post.excerpt}</p> : null}
+        {post.featuredImage?.publicUrl ? (
+          <Image
+            className="article-cover"
+            src={mediaUrl(post.featuredImage.publicUrl)}
+            alt={post.featuredImage.altText ?? titles.tr}
+            width={1200}
+            height={750}
+            priority
+          />
+        ) : null}
+        <LanguageContent post={post} contents={contents} />
+      </article>
+      <SiteSidebar posts={posts} categories={categories} />
+    </div>
+  );
+}
+
+function LanguageContent({ post, contents }: { post: Post; contents: ReturnType<typeof contentParts> }) {
+  const sections = [
+    { key: "tr", label: "🇹🇷 Türkçe", html: contents.tr },
+    { key: "en", label: "🇬🇧 English", html: contents.en },
+    { key: "pt", label: "🇧🇷 Português (Brasil)", html: contents.pt }
+  ].filter((section) => section.html);
+
+  if (sections.length === 0) {
+    return <div className="article-content" dangerouslySetInnerHTML={{ __html: post.content }} />;
+  }
+
+  return (
+    <div className="article-languages">
+      {sections.map((section) => (
+        <section className="language-section" id={section.key} key={section.key} lang={section.key === "pt" ? "pt-BR" : section.key}>
+          <h2>{section.label}</h2>
+          <div className="article-content" dangerouslySetInnerHTML={{ __html: section.html }} />
+        </section>
+      ))}
+    </div>
   );
 }

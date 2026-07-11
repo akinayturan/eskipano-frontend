@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "eskipano.com"
+      },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "5088"
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        port: "5088"
       }
     ]
   }

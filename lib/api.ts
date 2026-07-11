@@ -19,9 +19,16 @@ export type Tag = {
 
 export type Post = {
   id: number;
+  postType: string;
   title: string;
+  titleTr?: string | null;
+  titleEn?: string | null;
+  titlePt?: string | null;
   slug: string;
   content: string;
+  contentTr?: string | null;
+  contentEn?: string | null;
+  contentPt?: string | null;
   excerpt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
@@ -35,11 +42,12 @@ export type Post = {
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
+const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
-    next: { revalidate: 300 }
+    cache: "no-store"
   });
 
   if (!response.ok) {
@@ -49,8 +57,12 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-export function getPosts(params?: { category?: string; tag?: string }) {
-  const query = new URLSearchParams({ publishedOnly: "true" });
+export function getPosts(params?: { category?: string; tag?: string; take?: number; includeContent?: boolean }) {
+  const query = new URLSearchParams({
+    publishedOnly: "true",
+    postType: "post",
+    includeContent: String(params?.includeContent ?? false)
+  });
 
   if (params?.category) {
     query.set("category", params.category);
@@ -58,6 +70,10 @@ export function getPosts(params?: { category?: string; tag?: string }) {
 
   if (params?.tag) {
     query.set("tag", params.tag);
+  }
+
+  if (params?.take) {
+    query.set("take", String(params.take));
   }
 
   return fetchJson<Post[]>(`/posts?${query}`);
@@ -69,4 +85,43 @@ export function getPost(slug: string) {
 
 export function getCategories() {
   return fetchJson<Category[]>("/taxonomy/categories");
+}
+
+export function mediaUrl(url: string) {
+  if (url.startsWith("/")) {
+    return `${API_ORIGIN}${url}`;
+  }
+
+  return url;
+}
+
+export function titleParts(post: Post) {
+  const fallback = post.title.split("|").map((part) => part.trim()).filter(Boolean);
+
+  return {
+    tr: post.titleTr?.trim() || fallback[0] || post.title,
+    en: post.titleEn?.trim() || fallback[1] || "",
+    pt: post.titlePt?.trim() || fallback[2] || ""
+  };
+}
+
+export function primaryTitle(post: Post) {
+  return titleParts(post).tr;
+}
+
+export function contentParts(post: Post) {
+  return {
+    tr: post.contentTr?.trim() || "",
+    en: post.contentEn?.trim() || "",
+    pt: post.contentPt?.trim() || ""
+  };
+}
+
+export function plainText(html: string, limit = 160) {
+  const text = html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return text.length > limit ? `${text.slice(0, limit).trim()}...` : text;
 }

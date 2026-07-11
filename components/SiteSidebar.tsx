@@ -1,0 +1,95 @@
+import Link from "next/link";
+import { primaryTitle, type Category, type Post } from "@/lib/api";
+
+export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: Category[] }) {
+  const archives = archiveLinks(posts);
+
+  return (
+    <aside className="site-sidebar" aria-label="Yan menü">
+      <section className="sidebar-widget sidebar-identity">
+        <p>🇹🇷 <em>Retro, Tarih ve Nostaljik Hikayeler</em></p>
+        <p>🇬🇧 <em>Retro, History & Vintage Stories</em></p>
+        <p>🇧🇷 <em>Histórias Retro, Históricas e Vintage</em></p>
+      </section>
+
+      <section className="sidebar-widget">
+        <h2>Son Yazılar | Recent Posts | Postagens recentes</h2>
+        <div className="sidebar-link-list">
+          {posts.slice(0, 5).map((post) => (
+            <Link href={`/posts/${post.slug}`} key={post.id}>
+              {primaryTitle(post)}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {archives.length ? (
+        <section className="sidebar-widget">
+          <h2>Arşivler | Archives | Arquivos</h2>
+          <div className="sidebar-link-list sidebar-compact-list">
+            {archives.map((archive) => (
+              <Link href={`/?archive=${archive.key}`} key={archive.key}>
+                {archive.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {categories.length ? (
+        <section className="sidebar-widget">
+          <h2>Kategoriler | Categories | Categorias</h2>
+          <div className="sidebar-link-list">
+            {categories.map((category) => (
+              <Link href={`/category/${category.slug}`} key={category.id}>
+                {category.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section className="sidebar-widget">
+        <h2>Ara</h2>
+        <form className="search-form" action="/search">
+          <input aria-label="Arama" name="q" placeholder="Yazı ara" type="search" />
+          <button type="submit">Ara</button>
+        </form>
+      </section>
+
+      <section className="sidebar-widget sidebar-note">
+        <p>
+          eskipano.com'da paylaşılan içerikler genel bilgilendirme ve kültürel arşiv amacı taşır. İçeriklerde doğruluk ve güncellik için özen gösterilir; ancak arşiv niteliğindeki bilgiler zaman içinde değişebilir.
+        </p>
+      </section>
+
+      <section className="sidebar-widget">
+        <div className="sidebar-link-list sidebar-compact-list">
+          <Link href="/privacy-policy">Gizlilik Politikası | Privacy Policy</Link>
+          <Link href="/about-us">Hakkımızda | About Us | Sobre Nós</Link>
+          <Link href="/contact">İletişim | Contact | Contato</Link>
+          <Link href="/sitemap">Site Haritası | Sitemap</Link>
+        </div>
+      </section>
+    </aside>
+  );
+}
+
+function archiveLinks(posts: Post[]) {
+  const formatter = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
+  const seen = new Map<string, string>();
+
+  for (const post of posts) {
+    if (!post.publishedAt) {
+      continue;
+    }
+
+    const date = new Date(post.publishedAt);
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    if (!seen.has(key)) {
+      seen.set(key, formatter.format(date));
+    }
+  }
+
+  return Array.from(seen, ([key, label]) => ({ key, label })).slice(0, 8);
+}
