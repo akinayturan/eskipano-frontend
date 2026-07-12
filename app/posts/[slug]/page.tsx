@@ -77,7 +77,7 @@ export default async function PostPage({ params }: Props) {
             unoptimized
           />
         ) : null}
-        {post.publishedAt ? <p className="article-meta">Posted on {formatPostedDate(post.publishedAt)}</p> : null}
+        {post.publishedAt ? <p className="article-meta">{formatPostedDate(post.publishedAt)}</p> : null}
         <LanguageContent post={post} contents={contents} subtitles={subtitles} />
       </article>
       <SiteSidebar posts={posts} categories={categories} />

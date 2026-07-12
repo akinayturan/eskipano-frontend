@@ -448,7 +448,7 @@ img {
 .language-heading h2::after {
   content: "|";
   margin-left: 10px;
-  color: var(--line);
+  color: var(--muted);
 }
 
 .language-heading h2:only-child::after {
@@ -459,13 +459,17 @@ img {
 .language-section h2,
 .language-section h3 {
   margin: 0;
-  color: var(--ink);
   font-size: clamp(24px, 2.8vw, 31px);
   line-height: 1.45;
   font-weight: 800;
 }
 
+.language-section h2 {
+  color: var(--teal);
+}
+
 .language-section h3 {
+  color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
   letter-spacing: 0;
   min-width: min(100%, 320px);
