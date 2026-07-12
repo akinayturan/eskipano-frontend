@@ -134,9 +134,9 @@ export function titleParts(entry: TitleSource) {
   const fallback = entry.title?.split("|").map((part) => part.trim()).filter(Boolean) ?? [];
 
   return {
-    tr: entry.titleTr?.trim() || fallback[0] || "",
-    en: entry.titleEn?.trim() || fallback[1] || "",
-    pt: entry.titlePt?.trim() || fallback[2] || ""
+    tr: titleCase(entry.titleTr?.trim() || fallback[0] || "", "tr"),
+    en: titleCase(entry.titleEn?.trim() || fallback[1] || "", "en"),
+    pt: titleCase(entry.titlePt?.trim() || fallback[2] || "", "pt")
   };
 }
 
@@ -165,10 +165,67 @@ export function contentParts(entry: ContentSource) {
 
 export function subtitleParts(post: SubtitleSource) {
   return {
-    tr: post.subtitleTr?.trim() || "",
-    en: post.subtitleEn?.trim() || "",
-    pt: post.subtitlePt?.trim() || ""
+    tr: titleCase(post.subtitleTr?.trim() || "", "tr"),
+    en: titleCase(post.subtitleEn?.trim() || "", "en"),
+    pt: titleCase(post.subtitlePt?.trim() || "", "pt")
   };
+}
+
+function titleCase(value: string, locale: "tr" | "en" | "pt") {
+  const normalized = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  if (!normalized) {
+    return "";
+  }
+
+  const smallWords =
+    locale === "en"
+      ? new Set(["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "the", "to", "with"])
+      : locale === "pt"
+        ? new Set(["a", "as", "e", "em", "o", "os", "um", "uma", "de", "da", "das", "do", "dos", "na", "nas", "no", "nos", "por", "que"])
+        : new Set<string>();
+  const tokens = normalized.split(/(\s+)/);
+  const wordCount = tokens.filter((token) => token.trim()).length;
+  let wordIndex = 0;
+  let forceCap = true;
+
+  return tokens
+    .map((token) => {
+      if (!token.trim()) {
+        return token;
+      }
+
+      const converted = token
+        .split("-")
+        .map((segment, segmentIndex) => {
+          const bare = segment.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+          if (!bare) {
+            return segment;
+          }
+
+          const lowerBare = locale === "tr" ? bare.toLocaleLowerCase("tr-TR") : bare.toLocaleLowerCase();
+          const shouldSmall = locale !== "tr" && smallWords.has(lowerBare) && !forceCap && wordIndex < wordCount - 1 && segmentIndex === 0;
+          const replacement = shouldSmall ? lowerBare : capitalizeWord(lowerBare, locale);
+          return segment.replace(bare, replacement);
+        })
+        .join("-");
+
+      forceCap = converted.endsWith(":");
+      wordIndex += 1;
+      return converted;
+    })
+    .join("");
+}
+
+function capitalizeWord(value: string, locale: "tr" | "en" | "pt") {
+  if (!value) {
+    return value;
+  }
+
+  if (locale === "tr") {
+    return value[0].toLocaleUpperCase("tr-TR") + value.slice(1);
+  }
+
+  return value[0].toLocaleUpperCase() + value.slice(1);
 }
 
 export function plainText(html: string, limit = 160) {

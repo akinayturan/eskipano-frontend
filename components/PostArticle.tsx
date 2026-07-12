@@ -81,13 +81,22 @@ function LanguageContent({
     <div className="article-languages">
       {sections.map((section) => (
         <section className="language-section" id={section.key} key={section.key} lang={section.key === "pt" ? "pt-BR" : section.key}>
-          <div className="language-heading">
-            <h2>{section.label}</h2>
-            {section.subtitle ? <h3>{section.subtitle}</h3> : null}
-          </div>
-          <div className="article-content" dangerouslySetInnerHTML={{ __html: section.html }} />
+          {section.subtitle ? (
+            <h2 className="language-heading">
+              <span>{section.label}</span> {section.subtitle}
+            </h2>
+          ) : (
+            <h2 className="language-heading language-heading-label-only">{section.label}</h2>
+          )}
+          <div className="article-content" dangerouslySetInnerHTML={{ __html: normalizeArticleHeadings(section.html) }} />
         </section>
       ))}
     </div>
   );
+}
+
+function normalizeArticleHeadings(html: string) {
+  return html
+    .replace(/<h2(\s[^>]*)?>/gi, "<h3$1>")
+    .replace(/<\/h2>/gi, "</h3>");
 }
