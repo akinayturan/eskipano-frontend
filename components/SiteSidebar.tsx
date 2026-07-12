@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { categoryName, primaryTitle, type Category, type Post } from "@/lib/api";
+import Link from 'next/link';
+import {type Category, categoryName, type Post, primaryTitle} from '@/lib/api';
 
 export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts: Post[]; categories: Category[]; archivePosts?: Post[] }) {
   const archives = archiveLinks(archivePosts);
@@ -57,20 +57,21 @@ export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts
         </form>
       </section>
 
+        <section className="sidebar-widget">
+            <div className="sidebar-link-list sidebar-compact-list">
+                <Link href="/privacy-policy">Privacy Policy | Gizlilik Politikası | Política de Privacidade</Link>
+                <Link href="/about-us">About Us | Hakkımızda | Sobre Nós</Link>
+                <Link href="/contact">Contact | İletişim | Contato</Link>
+                <Link href="/sitemap">Sitemap | Site Haritası | Mapa do Site</Link>
+            </div>
+        </section>
+
       <section className="sidebar-widget sidebar-note">
         <p>
           Eski Pano content is shared for general information and cultural archive purposes. | Eski Pano içerikleri genel bilgilendirme ve kültürel arşiv amacı taşır. | O conteúdo do Eski Pano tem fins informativos e de arquivo cultural.
         </p>
       </section>
 
-      <section className="sidebar-widget">
-        <div className="sidebar-link-list sidebar-compact-list">
-          <Link href="/privacy-policy">Privacy Policy | Gizlilik Politikası</Link>
-          <Link href="/about-us">About Us | Hakkımızda | Sobre Nós</Link>
-          <Link href="/contact">Contact | İletişim | Contato</Link>
-          <Link href="/sitemap">Sitemap | Site Haritası</Link>
-        </div>
-      </section>
     </aside>
   );
 }

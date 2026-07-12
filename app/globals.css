@@ -607,13 +607,11 @@ img {
 }
 
 .sitemap-columns {
-  display: grid;
   grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
-  gap: 28px;
-  margin-top: 28px;
 }
 
 .sitemap-columns section {
+  margin-bottom: 28px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
