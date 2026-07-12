@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   if (!page) {
     return {
-      title: "Hakkımızda | About Us | Sobre Nós",
-      description: "Eski Pano'nun üç dilli retro, tarih ve nostaljik hikaye yayın yaklaşımı."
+      title: "About Us | Hakkımızda | Sobre Nós",
+      description: "Eski Pano's trilingual retro, history and vintage stories publishing approach."
     };
   }
 
@@ -33,5 +33,5 @@ export default async function AboutPage() {
     notFound();
   }
 
-  return <PageArticle page={page} fallbackTitle="Hakkımızda | About Us | Sobre Nós" />;
+  return <PageArticle page={page} fallbackTitle="About Us | Hakkımızda | Sobre Nós" />;
 }

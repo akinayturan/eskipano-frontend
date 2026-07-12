@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     default: "Eski Pano",
     template: "%s | Eski Pano"
   },
-  description: "Retro, tarih ve nostaljik hikayeleri Türkçe, İngilizce ve Brezilya Portekizcesiyle sunan üç dilli yayın.",
+  description: "Retro, history and vintage stories in English, Turkish and Brazilian Portuguese.",
   openGraph: {
     type: "website",
     siteName: "Eski Pano",
@@ -38,9 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Eski Pano
             </Link>
             <nav className="nav" aria-label="Ana menü">
-              <Link href="/">Yazılar | Writings | Escritos</Link>
-              <Link href="/about-us">Hakkımızda | About Us | Sobre nós</Link>
-              <Link href="/contact">İletişim | Contact | Contato</Link>
+              <Link href="/">Writings | Yazılar | Escritos</Link>
+              <Link href="/about-us">About Us | Hakkımızda | Sobre nós</Link>
+              <Link href="/contact">Contact | İletişim | Contato</Link>
             </nav>
           </div>
         </header>

@@ -17,7 +17,7 @@ export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: 
             />
           ) : null}
           <div className="post-card-body">
-            <p className="language-kicker">TR / EN / PT</p>
+            <p className="language-kicker">EN / TR / PT</p>
             <Link href={`/posts/${post.slug}`}>
               <h2>{primaryTitle(post)}</h2>
             </Link>
@@ -39,7 +39,7 @@ function MultilingualTitles({ post }: { post: Post }) {
 
   return (
     <div className="title-translations" aria-label="Diğer dillerde başlıklar">
-      {titles.en ? <span>{titles.en}</span> : null}
+      {titles.tr ? <span>{titles.tr}</span> : null}
       {titles.pt ? <span>{titles.pt}</span> : null}
     </div>
   );

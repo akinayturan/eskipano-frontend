@@ -7,13 +7,13 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
   return (
     <aside className="site-sidebar" aria-label="Yan menü">
       <section className="sidebar-widget sidebar-identity">
-        <p>🇹🇷 <em>Retro, Tarih ve Nostaljik Hikayeler</em></p>
         <p>🇬🇧 <em>Retro, History & Vintage Stories</em></p>
+        <p>🇹🇷 <em>Retro, Tarih ve Nostaljik Hikayeler</em></p>
         <p>🇵🇹 <em>Histórias Retro, Históricas e Vintage</em></p>
       </section>
 
       <section className="sidebar-widget">
-        <h2>Son Yazılar | Recent Posts | Postagens recentes</h2>
+        <h2>Recent Posts | Son Yazılar | Postagens recentes</h2>
         <div className="sidebar-link-list">
           {posts.slice(0, 5).map((post) => (
             <Link href={`/posts/${post.slug}`} key={post.id}>
@@ -25,7 +25,7 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
 
       {archives.length ? (
         <section className="sidebar-widget">
-          <h2>Arşivler | Archives | Arquivos</h2>
+          <h2>Archives | Arşivler | Arquivos</h2>
           <div className="sidebar-link-list sidebar-compact-list">
             {archives.map((archive) => (
               <Link href={`/?archive=${archive.key}`} key={archive.key}>
@@ -38,7 +38,7 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
 
       {categories.length ? (
         <section className="sidebar-widget">
-          <h2>Kategoriler | Categories | Categorias</h2>
+          <h2>Categories | Kategoriler | Categorias</h2>
           <div className="sidebar-link-list">
             {categories.map((category) => (
               <Link href={`/category/${category.slug}`} key={category.id}>
@@ -65,10 +65,10 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
 
       <section className="sidebar-widget">
         <div className="sidebar-link-list sidebar-compact-list">
-          <Link href="/privacy-policy">Gizlilik Politikası | Privacy Policy</Link>
-          <Link href="/about-us">Hakkımızda | About Us | Sobre Nós</Link>
-          <Link href="/contact">İletişim | Contact | Contato</Link>
-          <Link href="/sitemap">Site Haritası | Sitemap</Link>
+          <Link href="/privacy-policy">Privacy Policy | Gizlilik Politikası</Link>
+          <Link href="/about-us">About Us | Hakkımızda | Sobre Nós</Link>
+          <Link href="/contact">Contact | İletişim | Contato</Link>
+          <Link href="/sitemap">Sitemap | Site Haritası</Link>
         </div>
       </section>
     </aside>

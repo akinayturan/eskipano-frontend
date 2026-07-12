@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   if (!page) {
     return {
-      title: "Kullanım Şartları | Terms of Use",
-      description: "Eski Pano kullanım şartları."
+      title: "Terms of Use | Kullanım Şartları",
+      description: "Eski Pano terms of use."
     };
   }
 
@@ -33,5 +33,5 @@ export default async function TermsOfUsePage() {
     notFound();
   }
 
-  return <PageArticle page={page} fallbackTitle="Kullanım Şartları | Terms of Use | Termos de Uso" />;
+  return <PageArticle page={page} fallbackTitle="Terms of Use | Kullanım Şartları | Termos de Uso" />;
 }

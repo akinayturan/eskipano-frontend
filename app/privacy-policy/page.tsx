@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   if (!page) {
     return {
-      title: "Gizlilik Politikası | Privacy Policy",
-      description: "Eski Pano gizlilik politikası."
+      title: "Privacy Policy | Gizlilik Politikası",
+      description: "Eski Pano privacy policy."
     };
   }
 
@@ -33,5 +33,5 @@ export default async function PrivacyPolicyPage() {
     notFound();
   }
 
-  return <PageArticle page={page} fallbackTitle="Gizlilik Politikası | Privacy Policy | Política de Privacidade" />;
+  return <PageArticle page={page} fallbackTitle="Privacy Policy | Gizlilik Politikası | Política de Privacidade" />;
 }

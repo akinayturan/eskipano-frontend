@@ -10,8 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
   if (!page) {
     return {
-      title: "İletişim | Contact | Contato",
-      description: "Eski Pano iletişim sayfası."
+      title: "Contact | İletişim | Contato",
+      description: "Eski Pano contact page."
     };
   }
 
@@ -33,5 +33,5 @@ export default async function ContactPage() {
     notFound();
   }
 
-  return <PageArticle page={page} fallbackTitle="İletişim | Contact | Contato" />;
+  return <PageArticle page={page} fallbackTitle="Contact | İletişim | Contato" />;
 }

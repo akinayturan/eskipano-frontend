@@ -147,7 +147,8 @@ export function titleParts(entry: TitleSource) {
 }
 
 export function primaryTitle(entry: TitleSource) {
-  return titleParts(entry).tr;
+  const titles = titleParts(entry);
+  return titles.en || titles.tr || titles.pt;
 }
 
 export function contentParts(entry: ContentSource) {
