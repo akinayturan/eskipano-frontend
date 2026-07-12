@@ -59,7 +59,7 @@ export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts
 
       <section className="sidebar-widget sidebar-note">
         <p>
-          eskipano.com'da paylaşılan içerikler genel bilgilendirme ve kültürel arşiv amacı taşır. İçeriklerde doğruluk ve güncellik için özen gösterilir; ancak arşiv niteliğindeki bilgiler zaman içinde değişebilir.
+          Eski Pano content is shared for general information and cultural archive purposes. | Eski Pano içerikleri genel bilgilendirme ve kültürel arşiv amacı taşır. | O conteúdo do Eski Pano tem fins informativos e de arquivo cultural.
         </p>
       </section>
 
