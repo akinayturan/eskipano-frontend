@@ -14,20 +14,14 @@ export default async function HomePage() {
     <>
       <section className="masthead" aria-labelledby="home-title">
         <div className="masthead-copy">
-          <p className="publication-label">Retro, Tarih ve Nostaljik Hikayeler</p>
-          <h1 id="home-title">Eski Pano</h1>
           <div className="site-lines" aria-label="Üç dilli yayın tanımı">
             <span>🇹🇷 Retro, Tarih ve Nostaljik Hikayeler</span>
             <span>🇬🇧 Retro, History & Vintage Stories</span>
-            <span>🇧🇷 Histórias Retro, Históricas e Vintage</span>
+            <span>🇵🇹 Histórias Retro, Históricas e Vintage</span>
           </div>
           <p className="tagline">
-            🇹🇷 Geçmişin güzelliğini keşfedin · 🇬🇧 Exploring the beauty of the past · 🇧🇷 Explorando a beleza do passado
+            🇹🇷 Geçmişin güzelliğini keşfedin · 🇬🇧 Exploring the beauty of the past · 🇵🇹 Explorando a beleza do passado
           </p>
-        </div>
-        <div className="masthead-actions" aria-label="Sayfa bağlantıları">
-          <Link href="/about-us">Hakkımızda | About Us | Sobre nós</Link>
-          <Link href="/contact">İletişim | Contact | Contato</Link>
         </div>
       </section>
 
@@ -42,8 +36,8 @@ export default async function HomePage() {
       ) : null}
 
       <section className="section-heading">
-        <h2>Arşivden Yeni Seçkiler</h2>
-        <p>Her yazı Türkçe, İngilizce ve Brezilya Portekizcesi bloklarıyla okunabilir.</p>
+        <h2> Yeni Seçkiler | New Selections | Novas Seleções</h2>
+        <p>Her yazı Türkçe, İngilizce ve Brezilya Portekizcesi bloklarıyla okunabilir. | Each article can be read in blocks of Turkish, English, and Brazilian Portuguese. | Cada artigo pode ser lido em blocos de turco, inglês e português brasileiro.</p>
       </section>
       <PostGrid posts={posts} />
     </>

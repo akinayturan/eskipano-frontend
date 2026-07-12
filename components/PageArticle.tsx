@@ -17,19 +17,11 @@ export function PageArticle({ page, fallbackTitle }: Props) {
       <h1>{primaryTitle(page) || fallbackTitle}</h1>
       <div className="article-title-translations" aria-label="Diğer dillerde sayfa başlıkları">
         {titles.en ? <p>🇬🇧 {titles.en}</p> : null}
-        {titles.pt ? <p>🇧🇷 {titles.pt}</p> : null}
+        {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
       </div>
 
       {hasSplitContent ? (
         <div className="article-languages">
-          {contents.tr ? (
-            <section className="language-section" lang="tr">
-              <div className="language-heading">
-                <h2>🇹🇷 Türkçe</h2>
-              </div>
-              <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.tr) }} />
-            </section>
-          ) : null}
           {contents.en ? (
             <section className="language-section" lang="en">
               <div className="language-heading">
@@ -38,10 +30,18 @@ export function PageArticle({ page, fallbackTitle }: Props) {
               <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.en) }} />
             </section>
           ) : null}
+            {contents.tr ? (
+                <section className="language-section" lang="tr">
+                    <div className="language-heading">
+                        <h2>🇹🇷 Türkçe</h2>
+                    </div>
+                    <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.tr) }} />
+                </section>
+            ) : null}
           {contents.pt ? (
             <section className="language-section" lang="pt-BR">
               <div className="language-heading">
-                <h2>🇧🇷 Português (Brasil)</h2>
+                <h2>🇵🇹 Português (Brasil)</h2>
               </div>
               <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.pt) }} />
             </section>

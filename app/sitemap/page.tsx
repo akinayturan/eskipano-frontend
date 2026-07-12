@@ -24,7 +24,7 @@ export default async function SitemapPage() {
       {titles ? (
         <div className="article-title-translations" aria-label="Diğer dillerde sayfa başlıkları">
           {titles.en ? <p>🇬🇧 {titles.en}</p> : null}
-          {titles.pt ? <p>🇧🇷 {titles.pt}</p> : null}
+          {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
         </div>
       ) : null}
       <div className="sitemap-columns">

@@ -63,7 +63,7 @@ export default async function PostPage({ params }: Props) {
         <h1>{titles.tr}</h1>
         <div className="article-title-translations" aria-label="Diğer dillerde başlıklar">
           {titles.en ? <p>🇬🇧 {titles.en}</p> : null}
-          {titles.pt ? <p>🇧🇷 {titles.pt}</p> : null}
+          {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
         </div>
         {post.excerpt ? <p className="article-excerpt">{post.excerpt}</p> : null}
         {post.featuredImage?.publicUrl ? (
@@ -104,9 +104,10 @@ function LanguageContent({
   subtitles: ReturnType<typeof subtitleParts>;
 }) {
   const sections = [
-    { key: "tr", label: "🇹🇷 Türkçe", subtitle: subtitles.tr, html: contents.tr },
-    { key: "en", label: "🇬🇧 English", subtitle: subtitles.en, html: contents.en },
-    { key: "pt", label: "🇧🇷 Português (Brasil)", subtitle: subtitles.pt, html: contents.pt }
+    { key: "tr", label: "🇹🇷", subtitle: subtitles.tr, html: contents.tr },
+    { key: "en", label: "🇬🇧", subtitle: subtitles.en, html: contents.en },
+    { key: "pt", label: "🇵🇹", subtitle: subtitles.pt, html: contents.pt }
+
   ].filter((section) => section.html);
 
   if (sections.length === 0) {

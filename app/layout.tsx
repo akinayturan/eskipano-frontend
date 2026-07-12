@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr">
+    <html lang="en">
       <body>
         <header className="site-header">
           <div className="shell">
@@ -38,9 +38,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               Eski Pano
             </Link>
             <nav className="nav" aria-label="Ana menü">
-              <Link href="/">Yazılar</Link>
-              <Link href="/about-us">Hakkımızda</Link>
-              <Link href="/contact">İletişim</Link>
+              <Link href="/">Yazılar | Writings | Escritos</Link>
+              <Link href="/about-us">Hakkımızda | About Us | Sobre nós</Link>
+              <Link href="/contact">İletişim | Contact | Contato</Link>
             </nav>
           </div>
         </header>

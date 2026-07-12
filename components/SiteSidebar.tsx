@@ -9,7 +9,7 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
       <section className="sidebar-widget sidebar-identity">
         <p>🇹🇷 <em>Retro, Tarih ve Nostaljik Hikayeler</em></p>
         <p>🇬🇧 <em>Retro, History & Vintage Stories</em></p>
-        <p>🇧🇷 <em>Histórias Retro, Históricas e Vintage</em></p>
+        <p>🇵🇹 <em>Histórias Retro, Históricas e Vintage</em></p>
       </section>
 
       <section className="sidebar-widget">
