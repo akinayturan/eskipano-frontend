@@ -24,6 +24,9 @@ export type Post = {
   titleTr?: string | null;
   titleEn?: string | null;
   titlePt?: string | null;
+  subtitleTr?: string | null;
+  subtitleEn?: string | null;
+  subtitlePt?: string | null;
   slug: string;
   content: string;
   contentTr?: string | null;
@@ -114,6 +117,14 @@ export function contentParts(post: Post) {
     tr: post.contentTr?.trim() || "",
     en: post.contentEn?.trim() || "",
     pt: post.contentPt?.trim() || ""
+  };
+}
+
+export function subtitleParts(post: Post) {
+  return {
+    tr: post.subtitleTr?.trim() || "",
+    en: post.subtitleEn?.trim() || "",
+    pt: post.subtitlePt?.trim() || ""
   };
 }
 

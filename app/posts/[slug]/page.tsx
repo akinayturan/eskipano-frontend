@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { contentParts, getPost, mediaUrl, plainText, primaryTitle, titleParts, type Post } from "@/lib/api";
+import { contentParts, getPost, mediaUrl, plainText, primaryTitle, subtitleParts, titleParts, type Post } from "@/lib/api";
 import { getCategories, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +55,7 @@ export default async function PostPage({ params }: Props) {
 
   const titles = titleParts(post);
   const contents = contentParts(post);
+  const subtitles = subtitleParts(post);
 
   return (
     <div className="content-with-sidebar">
@@ -79,18 +80,26 @@ export default async function PostPage({ params }: Props) {
         <p className="article-meta">
           {post.publishedAt ? new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(post.publishedAt)) : null}
         </p>
-        <LanguageContent post={post} contents={contents} />
+        <LanguageContent post={post} contents={contents} subtitles={subtitles} />
       </article>
       <SiteSidebar posts={posts} categories={categories} />
     </div>
   );
 }
 
-function LanguageContent({ post, contents }: { post: Post; contents: ReturnType<typeof contentParts> }) {
+function LanguageContent({
+  post,
+  contents,
+  subtitles
+}: {
+  post: Post;
+  contents: ReturnType<typeof contentParts>;
+  subtitles: ReturnType<typeof subtitleParts>;
+}) {
   const sections = [
-    { key: "tr", label: "🇹🇷 Türkçe", html: contents.tr },
-    { key: "en", label: "🇬🇧 English", html: contents.en },
-    { key: "pt", label: "🇧🇷 Português (Brasil)", html: contents.pt }
+    { key: "tr", label: "🇹🇷 Türkçe", subtitle: subtitles.tr, html: contents.tr },
+    { key: "en", label: "🇬🇧 English", subtitle: subtitles.en, html: contents.en },
+    { key: "pt", label: "🇧🇷 Português (Brasil)", subtitle: subtitles.pt, html: contents.pt }
   ].filter((section) => section.html);
 
   if (sections.length === 0) {
@@ -102,6 +111,7 @@ function LanguageContent({ post, contents }: { post: Post; contents: ReturnType<
       {sections.map((section) => (
         <section className="language-section" id={section.key} key={section.key} lang={section.key === "pt" ? "pt-BR" : section.key}>
           <h2>{section.label}</h2>
+          {section.subtitle ? <h3>{section.subtitle}</h3> : null}
           <div className="article-content" dangerouslySetInnerHTML={{ __html: section.html }} />
         </section>
       ))}
