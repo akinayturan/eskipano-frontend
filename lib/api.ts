@@ -44,6 +44,27 @@ export type Post = {
   tags: Tag[];
 };
 
+export type Page = {
+  id: number;
+  title: string;
+  titleTr?: string | null;
+  titleEn?: string | null;
+  titlePt?: string | null;
+  slug: string;
+  content: string;
+  contentTr?: string | null;
+  contentEn?: string | null;
+  contentPt?: string | null;
+  excerpt?: string | null;
+  status: "Draft" | "Scheduled" | "Published" | "Archived";
+  publishedAt?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  canonicalUrl?: string | null;
+  noIndex: boolean;
+  featuredImage?: MediaFile | null;
+};
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
 const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 
@@ -86,6 +107,19 @@ export function getPost(slug: string) {
   return fetchJson<Post>(`/posts/${slug}`);
 }
 
+export function getPages(params?: { includeContent?: boolean }) {
+  const query = new URLSearchParams({
+    publishedOnly: "true",
+    includeContent: String(params?.includeContent ?? false)
+  });
+
+  return fetchJson<Page[]>(`/pages?${query}`);
+}
+
+export function getPage(slug: string) {
+  return fetchJson<Page>(`/pages/${slug}`);
+}
+
 export function getCategories() {
   return fetchJson<Category[]>("/taxonomy/categories");
 }
@@ -98,29 +132,33 @@ export function mediaUrl(url: string) {
   return url;
 }
 
-export function titleParts(post: Post) {
-  const fallback = post.title.split("|").map((part) => part.trim()).filter(Boolean);
+type TitleSource = Pick<Post | Page, "title" | "titleTr" | "titleEn" | "titlePt">;
+type ContentSource = Pick<Post | Page, "contentTr" | "contentEn" | "contentPt">;
+type SubtitleSource = Pick<Post, "subtitleTr" | "subtitleEn" | "subtitlePt">;
+
+export function titleParts(entry: TitleSource) {
+  const fallback = entry.title.split("|").map((part) => part.trim()).filter(Boolean);
 
   return {
-    tr: post.titleTr?.trim() || fallback[0] || post.title,
-    en: post.titleEn?.trim() || fallback[1] || "",
-    pt: post.titlePt?.trim() || fallback[2] || ""
+    tr: entry.titleTr?.trim() || fallback[0] || entry.title,
+    en: entry.titleEn?.trim() || fallback[1] || "",
+    pt: entry.titlePt?.trim() || fallback[2] || ""
   };
 }
 
-export function primaryTitle(post: Post) {
-  return titleParts(post).tr;
+export function primaryTitle(entry: TitleSource) {
+  return titleParts(entry).tr;
 }
 
-export function contentParts(post: Post) {
+export function contentParts(entry: ContentSource) {
   return {
-    tr: post.contentTr?.trim() || "",
-    en: post.contentEn?.trim() || "",
-    pt: post.contentPt?.trim() || ""
+    tr: entry.contentTr?.trim() || "",
+    en: entry.contentEn?.trim() || "",
+    pt: entry.contentPt?.trim() || ""
   };
 }
 
-export function subtitleParts(post: Post) {
+export function subtitleParts(post: SubtitleSource) {
   return {
     tr: post.subtitleTr?.trim() || "",
     en: post.subtitleEn?.trim() || "",

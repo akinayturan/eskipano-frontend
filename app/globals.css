@@ -480,6 +480,24 @@ img {
   font-size: 18px;
 }
 
+.page-article {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.page-kicker {
+  display: inline-flex;
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 8px 12px;
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
 .article-content p {
   margin: 0 0 18px;
 }
@@ -494,6 +512,89 @@ img {
   border: 0;
   border-top: 1px solid var(--line);
   margin: 32px 0;
+}
+
+.wp-page-content {
+  color: var(--ink);
+}
+
+.wp-page-content h2,
+.wp-page-content h3,
+.wp-page-content h4 {
+  margin: 28px 0 12px;
+  color: var(--teal);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+
+.wp-page-content h2 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+
+.wp-page-content h3 {
+  font-size: clamp(21px, 2.2vw, 26px);
+}
+
+.wp-page-content a {
+  color: var(--blue);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wp-page-content ul,
+.wp-page-content ol {
+  margin: 0 0 22px 22px;
+  padding: 0;
+}
+
+.wp-page-content li {
+  margin: 8px 0;
+}
+
+.wp-page-content table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 8px;
+  background: var(--surface) !important;
+  overflow: hidden;
+}
+
+.wp-page-content td,
+.wp-page-content th {
+  min-width: 220px;
+  border-color: var(--line) !important;
+  padding: 18px !important;
+  vertical-align: top;
+  line-height: 1.65;
+}
+
+.wp-page-content > div {
+  border-color: var(--line) !important;
+}
+
+.sitemap-columns {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+  gap: 28px;
+  margin-top: 28px;
+}
+
+.sitemap-columns section {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 20px;
+  min-width: 0;
+}
+
+.sitemap-columns h2 {
+  margin: 0 0 14px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  letter-spacing: 0;
 }
 
 .site-footer {
@@ -566,6 +667,14 @@ img {
 
   .grid,
   .grid-compact {
+    grid-template-columns: 1fr;
+  }
+
+  .wp-page-content {
+    overflow-x: auto;
+  }
+
+  .sitemap-columns {
     grid-template-columns: 1fr;
   }
 

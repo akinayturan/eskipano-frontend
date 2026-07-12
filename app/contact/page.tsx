@@ -1,47 +1,37 @@
 import type { Metadata } from "next";
-import { getPost, contentParts, primaryTitle } from "@/lib/api";
+import { notFound } from "next/navigation";
+import { PageArticle } from "@/components/PageArticle";
+import { getPage, plainText, primaryTitle } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "İletişim | Contact | Contato",
-  description: "Eski Pano iletişim sayfası."
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await getPage("contact").catch(() => null);
+
+  if (!page) {
+    return {
+      title: "İletişim | Contact | Contato",
+      description: "Eski Pano iletişim sayfası."
+    };
+  }
+
+  const title = page.seoTitle || primaryTitle(page);
+  const description = page.seoDescription || page.excerpt || plainText(page.content, 155);
+
+  return {
+    title,
+    description,
+    alternates: page.canonicalUrl ? { canonical: page.canonicalUrl } : undefined,
+    robots: page.noIndex ? { index: false, follow: false } : undefined
+  };
+}
 
 export default async function ContactPage() {
-  const page = await getPost("contact").catch(() => null);
-  const content = page ? contentParts(page) : null;
+  const page = await getPage("contact").catch(() => null);
 
-  return (
-    <article className="article">
-      <p className="article-meta">TR / EN / PT</p>
-      <h1>{page ? primaryTitle(page) : "İletişim | Contact | Contato"}</h1>
-      {content && (content.tr || content.en || content.pt) ? (
-        <div className="article-languages">
-          {content.tr ? (
-            <section className="language-section" lang="tr">
-              <h2>🇹🇷 Türkçe</h2>
-              <div className="article-content" dangerouslySetInnerHTML={{ __html: content.tr }} />
-            </section>
-          ) : null}
-          {content.en ? (
-            <section className="language-section" lang="en">
-              <h2>🇬🇧 English</h2>
-              <div className="article-content" dangerouslySetInnerHTML={{ __html: content.en }} />
-            </section>
-          ) : null}
-          {content.pt ? (
-            <section className="language-section" lang="pt-BR">
-              <h2>🇧🇷 Português (Brasil)</h2>
-              <div className="article-content" dangerouslySetInnerHTML={{ __html: content.pt }} />
-            </section>
-          ) : null}
-        </div>
-      ) : (
-        <div className="article-content">
-          <p>Eski Pano ile iletişime geçmek için yayın ekibine sosyal medya veya e-posta kanalları üzerinden ulaşabilirsiniz.</p>
-        </div>
-      )}
-    </article>
-  );
+  if (!page) {
+    notFound();
+  }
+
+  return <PageArticle page={page} fallbackTitle="İletişim | Contact | Contato" />;
 }
