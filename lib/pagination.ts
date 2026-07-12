@@ -1,4 +1,4 @@
-export const DEFAULT_PAGE_SIZE = 24;
+export const DEFAULT_PAGE_SIZE = 15;
 
 export function pageFromParam(value: string | undefined) {
   const page = Number(value);
