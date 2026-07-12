@@ -5,8 +5,8 @@ import { getPage, getPages, getPosts, primaryTitle, titleParts } from "@/lib/api
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Sitemap | Site Haritası",
-  description: "Eski Pano page and post links."
+  title: "Sitemap | Site Haritası | Mapa do site",
+  description: "Eski Pano page and post links. | Eski Pano sayfa ve yazı bağlantıları. | Links de páginas e postagens do Eski Pano."
 };
 
 export default async function SitemapPage() {
@@ -29,7 +29,7 @@ export default async function SitemapPage() {
       ) : null}
       <div className="sitemap-columns">
         <section>
-          <h2>Pages | Sayfalar</h2>
+          <h2>Pages | Sayfalar | Páginas</h2>
           <div className="sidebar-link-list sidebar-compact-list">
             {pages.map((item) => (
               <Link href={`/${item.slug}`} key={item.id}>
@@ -39,7 +39,7 @@ export default async function SitemapPage() {
           </div>
         </section>
         <section>
-          <h2>Posts | Yazılar</h2>
+          <h2>Posts | Yazılar | Postagens</h2>
           <div className="sidebar-link-list">
             {posts.map((item) => (
               <Link href={`/${item.slug}`} key={item.id}>
