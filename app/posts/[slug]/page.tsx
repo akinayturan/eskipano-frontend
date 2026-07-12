@@ -59,9 +59,6 @@ export default async function PostPage({ params }: Props) {
   return (
     <div className="content-with-sidebar">
       <article className="article">
-        <p className="article-meta">
-          {post.publishedAt ? new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(post.publishedAt)) : null}
-        </p>
         <h1>{titles.tr}</h1>
         <div className="article-title-translations" aria-label="Diğer dillerde başlıklar">
           {titles.en ? <p>🇬🇧 {titles.en}</p> : null}
@@ -79,6 +76,9 @@ export default async function PostPage({ params }: Props) {
             unoptimized
           />
         ) : null}
+        <p className="article-meta">
+          {post.publishedAt ? new Intl.DateTimeFormat("tr-TR", { dateStyle: "long" }).format(new Date(post.publishedAt)) : null}
+        </p>
         <LanguageContent post={post} contents={contents} />
       </article>
       <SiteSidebar posts={posts} categories={categories} />
