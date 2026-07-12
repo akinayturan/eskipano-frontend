@@ -16,7 +16,7 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
         <h2>Recent Posts | Son Yazılar | Postagens recentes</h2>
         <div className="sidebar-link-list">
           {posts.slice(0, 5).map((post) => (
-            <Link href={`/posts/${post.slug}`} key={post.id}>
+            <Link href={`/${post.slug}`} key={post.id}>
               {primaryTitle(post)}
             </Link>
           ))}

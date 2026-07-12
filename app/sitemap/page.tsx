@@ -42,7 +42,7 @@ export default async function SitemapPage() {
           <h2>Posts | Yazılar</h2>
           <div className="sidebar-link-list">
             {posts.map((item) => (
-              <Link href={`/posts/${item.slug}`} key={item.id}>
+              <Link href={`/${item.slug}`} key={item.id}>
                 {primaryTitle(item)}
               </Link>
             ))}

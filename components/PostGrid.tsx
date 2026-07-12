@@ -18,7 +18,7 @@ export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: 
           ) : null}
           <div className="post-card-body">
             <p className="language-kicker">EN / TR / PT</p>
-            <Link href={`/posts/${post.slug}`}>
+            <Link href={`/${post.slug}`}>
               <h2>{primaryTitle(post)}</h2>
             </Link>
             <MultilingualTitles post={post} />
