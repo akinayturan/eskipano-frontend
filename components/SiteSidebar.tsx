@@ -50,10 +50,10 @@ export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts
       ) : null}
 
       <section className="sidebar-widget">
-        <h2>Ara</h2>
+        <h2>Search | Arama | Busca</h2>
         <form className="search-form" action="/search">
-          <input aria-label="Arama" name="q" placeholder="Yazı ara" type="search" />
-          <button type="submit">Ara</button>
+          <input aria-label="Search" name="q" placeholder="Search posts" type="search" />
+          <button type="submit">Search</button>
         </form>
       </section>
 
