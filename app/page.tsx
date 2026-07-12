@@ -53,6 +53,7 @@ export default async function HomePage() {
                 width={1280}
                 height={820}
                 priority
+                unoptimized
               />
             ) : null}
             <div className="lead-copy">

@@ -76,6 +76,7 @@ export default async function PostPage({ params }: Props) {
             width={1200}
             height={750}
             priority
+            unoptimized
           />
         ) : null}
         <LanguageContent post={post} contents={contents} />

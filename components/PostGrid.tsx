@@ -13,6 +13,7 @@ export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: 
               alt={post.featuredImage.altText ?? primaryTitle(post)}
               width={720}
               height={540}
+              unoptimized
             />
           ) : null}
           <div className="post-card-body">
