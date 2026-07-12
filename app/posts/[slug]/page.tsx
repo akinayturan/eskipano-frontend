@@ -110,8 +110,10 @@ function LanguageContent({
     <div className="article-languages">
       {sections.map((section) => (
         <section className="language-section" id={section.key} key={section.key} lang={section.key === "pt" ? "pt-BR" : section.key}>
-          <h2>{section.label}</h2>
-          {section.subtitle ? <h3>{section.subtitle}</h3> : null}
+          <div className="language-heading">
+            <h2>{section.label}</h2>
+            {section.subtitle ? <h3>{section.subtitle}</h3> : null}
+          </div>
           <div className="article-content" dangerouslySetInnerHTML={{ __html: section.html }} />
         </section>
       ))}
