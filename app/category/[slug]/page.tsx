@@ -23,8 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const [posts, categories] = await Promise.all([
+  const [posts, archivePosts, categories] = await Promise.all([
     getPosts({ category: slug, take: 48 }).catch(() => []),
+    getPosts().catch(() => []),
     getCategories().catch(() => [])
   ]);
   const category = categories.find((item) => item.slug === slug);
@@ -42,7 +43,7 @@ export default async function CategoryPage({ params }: Props) {
           </Link>
           <PostGrid posts={posts} compact />
         </div>
-        <SiteSidebar posts={posts} categories={categories} />
+        <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />
       </div>
     </>
   );

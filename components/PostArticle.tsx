@@ -24,7 +24,7 @@ export function buildPostMetadata(post: Post): Metadata {
   };
 }
 
-export function PostArticle({ post, posts, categories }: { post: Post; posts: Post[]; categories: Category[] }) {
+export function PostArticle({ post, posts, categories, archivePosts }: { post: Post; posts: Post[]; categories: Category[]; archivePosts?: Post[] }) {
   const titles = titleParts(post);
   const contents = contentParts(post);
   const subtitles = subtitleParts(post);
@@ -52,7 +52,7 @@ export function PostArticle({ post, posts, categories }: { post: Post; posts: Po
         {post.publishedAt ? <p className="article-meta">{formatPostedDate(post.publishedAt)}</p> : null}
         <LanguageContent post={post} contents={contents} subtitles={subtitles} />
       </article>
-      <SiteSidebar posts={posts} categories={categories} />
+      <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />
     </div>
   );
 }

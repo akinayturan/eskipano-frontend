@@ -30,9 +30,10 @@ export default async function SlugPage({ params }: Props) {
     return <PageArticle page={page} fallbackTitle={primaryTitle(page)} />;
   }
 
-  const [post, posts, categories] = await Promise.all([
+  const [post, posts, archivePosts, categories] = await Promise.all([
     getPost(slug).catch(() => null),
     getPosts({ take: 12 }).catch(() => []),
+    getPosts().catch(() => []),
     getCategories().catch(() => [])
   ]);
 
@@ -40,7 +41,7 @@ export default async function SlugPage({ params }: Props) {
     notFound();
   }
 
-  return <PostArticle post={post} posts={posts} categories={categories} />;
+  return <PostArticle post={post} posts={posts} categories={categories} archivePosts={archivePosts} />;
 }
 
 function buildPageMetadata(page: Page): Metadata {

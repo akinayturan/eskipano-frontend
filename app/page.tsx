@@ -4,11 +4,18 @@ import { getCategories, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export default async function HomePage() {
+type Props = {
+  searchParams?: Promise<{ archive?: string }>;
+};
+
+export default async function HomePage({ searchParams }: Props) {
+  const archive = (await searchParams)?.archive;
   const [posts, categories] = await Promise.all([
-    getPosts({ take: 36 }).catch(() => []),
+    getPosts(archive ? undefined : { take: 36 }).catch(() => []),
     getCategories().catch(() => [])
   ]);
+  const visiblePosts = archive ? posts.filter((post) => isArchivePost(post.publishedAt, archive)) : posts;
+  const archiveLabel = archive ? formatArchiveLabel(archive) : null;
 
   return (
     <>
@@ -36,10 +43,33 @@ export default async function HomePage() {
       ) : null}
 
       <section className="section-heading">
-        <h2>New Selections | Yeni Seçkiler | Novas Seleções</h2>
+        <h2>{archiveLabel ?? "New Selections | Yeni Seçkiler | Novas Seleções"}</h2>
         <p>Each article can be read in blocks of English, Turkish, and Brazilian Portuguese. | Her yazı İngilizce, Türkçe ve Brezilya Portekizcesi bloklarıyla okunabilir. | Cada artigo pode ser lido em blocos de inglês, turco e português brasileiro.</p>
       </section>
-      <PostGrid posts={posts} />
+      <PostGrid posts={visiblePosts} />
     </>
   );
+}
+
+function isArchivePost(value: string | null | undefined, archive: string) {
+  if (!value) {
+    return false;
+  }
+
+  const date = new Date(value);
+  const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+  return key === archive;
+}
+
+function formatArchiveLabel(archive: string) {
+  const [year, month] = archive.split("-").map(Number);
+  if (!year || !month) {
+    return "Archive | Arşiv | Arquivo";
+  }
+
+  const date = new Date(Date.UTC(year, month - 1, 1));
+  const en = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  const tr = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  const pt = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  return `${en} | ${tr} | ${pt}`;
 }

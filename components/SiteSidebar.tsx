@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { primaryTitle, type Category, type Post } from "@/lib/api";
 
-export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: Category[] }) {
-  const archives = archiveLinks(posts);
+export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts: Post[]; categories: Category[]; archivePosts?: Post[] }) {
+  const archives = archiveLinks(archivePosts);
 
   return (
     <aside className="site-sidebar" aria-label="Yan menü">
@@ -76,7 +76,9 @@ export function SiteSidebar({ posts, categories }: { posts: Post[]; categories: 
 }
 
 function archiveLinks(posts: Post[]) {
-  const formatter = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
+  const enFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
+  const trFormatter = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
+  const ptFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
   const seen = new Map<string, string>();
 
   for (const post of posts) {
@@ -87,7 +89,7 @@ function archiveLinks(posts: Post[]) {
     const date = new Date(post.publishedAt);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
     if (!seen.has(key)) {
-      seen.set(key, formatter.format(date));
+      seen.set(key, `${enFormatter.format(date)} | ${trFormatter.format(date)} | ${ptFormatter.format(date)}`);
     }
   }
 
