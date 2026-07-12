@@ -1,7 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { PostGrid } from "@/components/PostGrid";
-import { getCategories, getPosts, mediaUrl, plainText, primaryTitle, titleParts } from "@/lib/api";
+import { getCategories, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +9,6 @@ export default async function HomePage() {
     getPosts({ take: 36 }).catch(() => []),
     getCategories().catch(() => [])
   ]);
-  const [featured, ...latest] = posts;
 
   return (
     <>
@@ -43,58 +41,11 @@ export default async function HomePage() {
         </nav>
       ) : null}
 
-      {featured ? (
-        <section className="editorial-lead" aria-label="Öne çıkan yazı">
-          <article className="lead-story">
-            {featured.featuredImage?.publicUrl ? (
-              <Image
-                src={mediaUrl(featured.featuredImage.publicUrl)}
-                alt={featured.featuredImage.altText ?? primaryTitle(featured)}
-                width={1280}
-                height={820}
-                priority
-                unoptimized
-              />
-            ) : null}
-            <div className="lead-copy">
-              <p className="language-kicker">TR / EN / PT</p>
-              <Link href={`/posts/${featured.slug}`}>
-                <h2>{primaryTitle(featured)}</h2>
-              </Link>
-              <TitlePreview post={featured} />
-              {featured.excerpt ? <p>{plainText(featured.excerpt, 190)}</p> : null}
-            </div>
-          </article>
-          <aside className="recent-panel" aria-labelledby="recent-title">
-            <h2 id="recent-title">Son Yazılar | Recent Posts | Postagens recentes</h2>
-            <div className="recent-list">
-              {latest.slice(0, 5).map((post) => (
-                <Link href={`/posts/${post.slug}`} key={post.id}>
-                  <span>{primaryTitle(post)}</span>
-                  <small>TR / EN / PT</small>
-                </Link>
-              ))}
-            </div>
-          </aside>
-        </section>
-      ) : null}
-
       <section className="section-heading">
         <h2>Arşivden Yeni Seçkiler</h2>
         <p>Her yazı Türkçe, İngilizce ve Brezilya Portekizcesi bloklarıyla okunabilir.</p>
       </section>
-      <PostGrid posts={latest.slice(5)} />
+      <PostGrid posts={posts} />
     </>
-  );
-}
-
-function TitlePreview({ post }: { post: Awaited<ReturnType<typeof getPosts>>[number] }) {
-  const titles = titleParts(post);
-
-  return (
-    <div className="lead-translations">
-      {titles.en ? <p>🇬🇧 {titles.en}</p> : null}
-      {titles.pt ? <p>🇧🇷 {titles.pt}</p> : null}
-    </div>
   );
 }
