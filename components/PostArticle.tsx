@@ -6,14 +6,12 @@ import { contentParts, mediaUrl, plainText, primaryTitle, subtitleParts, titlePa
 export function buildPostMetadata(post: Post): Metadata {
   const title = post.seoTitle || primaryTitle(post);
   const content = contentParts(post);
-  const description = post.seoDescription || post.excerpt || (content.en ? plainText(content.en, 155) : content.tr ? plainText(content.tr, 155) : undefined);
+  const description = post.seoDescription || (content.en ? plainText(content.en, 155) : content.tr ? plainText(content.tr, 155) : undefined);
   const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : undefined;
 
   return {
     title,
     description,
-    alternates: post.canonicalUrl ? { canonical: post.canonicalUrl } : undefined,
-    robots: post.noIndex ? { index: false, follow: false } : undefined,
     openGraph: {
       title,
       description,
@@ -37,7 +35,6 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
           {titles.tr ? <p>🇹🇷 {titles.tr}</p> : null}
           {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
         </div>
-        {post.excerpt ? <p className="article-excerpt">{post.excerpt}</p> : null}
         {post.featuredImage?.publicUrl ? (
           <Image
             className="article-cover"
@@ -80,11 +77,6 @@ function LanguageContent({
     { key: "tr", label: "🇹🇷", subtitle: subtitles.tr, html: contents.tr },
     { key: "pt", label: "🇵🇹", subtitle: subtitles.pt, html: contents.pt }
   ].filter((section) => section.html);
-
-  if (sections.length === 0) {
-    return <div className="article-content" dangerouslySetInnerHTML={{ __html: post.content }} />;
-  }
-
   return (
     <div className="article-languages">
       {sections.map((section) => (

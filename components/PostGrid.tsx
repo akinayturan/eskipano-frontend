@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { mediaUrl, plainText, primaryTitle, titleParts, type Post } from "@/lib/api";
+import { contentParts, mediaUrl, plainText, primaryTitle, titleParts, type Post } from "@/lib/api";
 
 export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: boolean }) {
   return (
@@ -22,12 +22,19 @@ export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: 
               <h2>{primaryTitle(post)}</h2>
             </Link>
             <MultilingualTitles post={post} />
-            {post.excerpt ? <p>{plainText(post.excerpt, compact ? 110 : 150)}</p> : null}
+            <PostSummary compact={compact} post={post} />
           </div>
         </article>
       ))}
     </section>
   );
+}
+
+function PostSummary({ compact, post }: { compact: boolean; post: Post }) {
+  const contents = contentParts(post);
+  const summary = post.seoDescription || contents.en || contents.tr || contents.pt;
+
+  return summary ? <p>{plainText(summary, compact ? 110 : 150)}</p> : null;
 }
 
 function MultilingualTitles({ post }: { post: Post }) {

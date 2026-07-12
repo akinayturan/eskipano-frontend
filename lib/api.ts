@@ -19,8 +19,6 @@ export type Tag = {
 
 export type Post = {
   id: number;
-  postType: string;
-  title: string;
   titleTr?: string | null;
   titleEn?: string | null;
   titlePt?: string | null;
@@ -28,17 +26,13 @@ export type Post = {
   subtitleEn?: string | null;
   subtitlePt?: string | null;
   slug: string;
-  content: string;
   contentTr?: string | null;
   contentEn?: string | null;
   contentPt?: string | null;
-  excerpt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
   seoTitle?: string | null;
   seoDescription?: string | null;
-  canonicalUrl?: string | null;
-  noIndex: boolean;
   featuredImage?: MediaFile | null;
   categories: Category[];
   tags: Tag[];
@@ -132,15 +126,15 @@ export function mediaUrl(url: string) {
   return url;
 }
 
-type TitleSource = Pick<Post | Page, "title" | "titleTr" | "titleEn" | "titlePt">;
+type TitleSource = Pick<Post | Page, "titleTr" | "titleEn" | "titlePt"> & { title?: string | null };
 type ContentSource = Pick<Post | Page, "contentTr" | "contentEn" | "contentPt">;
 type SubtitleSource = Pick<Post, "subtitleTr" | "subtitleEn" | "subtitlePt">;
 
 export function titleParts(entry: TitleSource) {
-  const fallback = entry.title.split("|").map((part) => part.trim()).filter(Boolean);
+  const fallback = entry.title?.split("|").map((part) => part.trim()).filter(Boolean) ?? [];
 
   return {
-    tr: entry.titleTr?.trim() || fallback[0] || entry.title,
+    tr: entry.titleTr?.trim() || fallback[0] || "",
     en: entry.titleEn?.trim() || fallback[1] || "",
     pt: entry.titlePt?.trim() || fallback[2] || ""
   };

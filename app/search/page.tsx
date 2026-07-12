@@ -27,11 +27,9 @@ export default async function SearchPage({ searchParams }: Props) {
         post.titleTr,
         post.titleEn,
         post.titlePt,
-        post.excerpt,
         plainText(post.contentEn || "", 500),
         plainText(post.contentTr || "", 500),
-        plainText(post.contentPt || "", 500),
-        plainText(post.content, 500)
+        plainText(post.contentPt || "", 500)
       ].join(" ").toLocaleLowerCase("en-US");
 
       return haystack.includes(query);
