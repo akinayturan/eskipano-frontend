@@ -1,21 +1,26 @@
 import Link from "next/link";
+import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
+import { paginateItems, pageFromParam } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
 type Props = {
-  searchParams?: Promise<{ archive?: string }>;
+  searchParams?: Promise<{ archive?: string; page?: string }>;
 };
 
 export default async function HomePage({ searchParams }: Props) {
-  const archive = (await searchParams)?.archive;
+  const params = await searchParams;
+  const archive = params?.archive;
+  const requestedPage = pageFromParam(params?.page);
   const [posts, categories] = await Promise.all([
-    getPosts(archive ? undefined : { take: 36 }).catch(() => []),
+    getPosts().catch(() => []),
     getCategories().catch(() => [])
   ]);
   const visiblePosts = archive ? posts.filter((post) => isArchivePost(post.publishedAt, archive)) : posts;
   const archiveLabel = archive ? formatArchiveLabel(archive) : null;
+  const pagination = paginateItems(visiblePosts, requestedPage);
 
   return (
     <>
@@ -46,7 +51,8 @@ export default async function HomePage({ searchParams }: Props) {
         <h2>{archiveLabel ?? "New Selections | Yeni Seçkiler | Novas Seleções"}</h2>
         <p>Each article can be read in blocks of English, Turkish, and Brazilian Portuguese. | Her yazı İngilizce, Türkçe ve Brezilya Portekizcesi bloklarıyla okunabilir. | Cada artigo pode ser lido em blocos de inglês, turco e português brasileiro.</p>
       </section>
-      <PostGrid posts={visiblePosts} />
+      <PostGrid posts={pagination.items} />
+      <Pagination basePath="/" currentPage={pagination.page} params={{ archive }} totalPages={pagination.totalPages} />
     </>
   );
 }

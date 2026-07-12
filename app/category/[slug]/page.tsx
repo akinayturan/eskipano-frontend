@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
+import { paginateItems, pageFromParam } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ page?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -21,14 +24,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function CategoryPage({ params }: Props) {
+export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const requestedPage = pageFromParam((await searchParams)?.page);
   const [posts, archivePosts, categories] = await Promise.all([
-    getPosts({ category: slug, take: 48 }).catch(() => []),
+    getPosts({ category: slug }).catch(() => []),
     getPosts().catch(() => []),
     getCategories().catch(() => [])
   ]);
   const category = categories.find((item) => item.slug === slug);
+  const pagination = paginateItems(posts, requestedPage);
 
   return (
     <>
@@ -41,7 +46,8 @@ export default async function CategoryPage({ params }: Props) {
           <Link className="pill" href="/">
             All posts | Tüm yazılar
           </Link>
-          <PostGrid posts={posts} compact />
+          <PostGrid posts={pagination.items} compact />
+          <Pagination basePath={`/category/${slug}`} currentPage={pagination.page} totalPages={pagination.totalPages} />
         </div>
         <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />
       </div>

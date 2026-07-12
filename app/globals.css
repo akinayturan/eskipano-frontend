@@ -310,7 +310,7 @@ img {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
-  padding: 22px 0 70px;
+  padding: 22px 0 34px;
 }
 
 .grid-compact {
@@ -346,6 +346,40 @@ img {
 
 .post-card p {
   margin: 0;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 0 70px;
+}
+
+.pagination a {
+  min-width: 42px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0 12px;
+  color: var(--blue);
+  font-weight: 900;
+}
+
+.pagination a[aria-current="page"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--surface);
+}
+
+.pagination a.disabled {
+  pointer-events: none;
+  opacity: 0.45;
 }
 
 .title-translations {

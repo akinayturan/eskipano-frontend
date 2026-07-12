@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { getPosts, plainText, primaryTitle } from "@/lib/api";
+import { paginateItems, pageFromParam } from "@/lib/pagination";
 
 export const dynamic = "force-dynamic";
 
@@ -10,13 +12,14 @@ export const metadata: Metadata = {
 };
 
 type Props = {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; page?: string }>;
 };
 
 export default async function SearchPage({ searchParams }: Props) {
-  const { q = "" } = await searchParams;
+  const { q = "", page } = await searchParams;
+  const requestedPage = pageFromParam(page);
   const query = q.trim().toLocaleLowerCase("en-US");
-  const posts = await getPosts({ take: 200 }).catch(() => []);
+  const posts = await getPosts({ includeContent: true }).catch(() => []);
   const results = query
     ? posts.filter((post) => {
       const haystack = [
@@ -34,6 +37,7 @@ export default async function SearchPage({ searchParams }: Props) {
       return haystack.includes(query);
     })
     : [];
+  const pagination = paginateItems(results, requestedPage);
 
   return (
     <>
@@ -45,7 +49,8 @@ export default async function SearchPage({ searchParams }: Props) {
         <input aria-label="Search" defaultValue={q} name="q" placeholder="Search posts" type="search" />
         <button type="submit">Search</button>
       </form>
-      <PostGrid posts={results} />
+      <PostGrid posts={pagination.items} />
+      <Pagination basePath="/search" currentPage={pagination.page} params={{ q }} totalPages={pagination.totalPages} />
     </>
   );
 }
