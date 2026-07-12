@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 
+const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
+const apiOrigin = apiUrl.replace(/\/api\/?$/, "");
+const siteLogo = `${apiOrigin}/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30.png`;
+const siteOgImage = `${apiOrigin}/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://eskipano.com"),
   title: {
@@ -13,7 +18,12 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Eski Pano",
     title: "Eski Pano",
-    description: "Retro, History & Vintage Stories."
+    description: "Retro, History & Vintage Stories.",
+    images: [{ url: siteOgImage, alt: "Eski Pano" }]
+  },
+  icons: {
+    icon: siteLogo,
+    apple: `${apiOrigin}/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30-180x180.png`
   }
 };
 
@@ -24,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <header className="site-header">
           <div className="shell">
             <Link className="brand" href="/">
+              <img alt="" className="brand-mark" src={siteLogo} />
               Eski Pano
             </Link>
             <nav className="nav" aria-label="Ana menü">
