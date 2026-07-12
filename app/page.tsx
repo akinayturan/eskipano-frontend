@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PostGrid } from "@/components/PostGrid";
-import { getCategories, getPosts } from "@/lib/api";
+import { categoryName, getCategories, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +36,7 @@ export default async function HomePage({ searchParams }: Props) {
         <nav className="category-strip" aria-label="Kategoriler">
           {categories.map((category) => (
             <Link className="pill" href={`/category/${category.slug}`} key={category.id}>
-              {category.name}
+              {categoryName(category)}
             </Link>
           ))}
         </nav>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { getCategories, getPosts } from "@/lib/api";
+import { categoryName, getCategories, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const category = categories.find((item) => item.slug === slug);
 
   return {
-    title: category?.name ?? "Kategori",
+    title: category ? categoryName(category) : "Category",
     description: category?.description ?? undefined
   };
 }
@@ -33,13 +33,13 @@ export default async function CategoryPage({ params }: Props) {
   return (
     <>
       <section className="section-heading">
-        <h1>{category?.name ?? "Kategori"}</h1>
+        <h1>{category ? categoryName(category) : "Category"}</h1>
         {category?.description ? <p>{category.description}</p> : null}
       </section>
       <div className="content-with-sidebar">
         <div>
           <Link className="pill" href="/">
-            Tüm yazılar
+            All posts | Tüm yazılar
           </Link>
           <PostGrid posts={posts} compact />
         </div>

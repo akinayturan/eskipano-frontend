@@ -151,6 +151,16 @@ export function primaryTitle(entry: TitleSource) {
   return titles.en || titles.tr || titles.pt;
 }
 
+export function categoryName(category: Category) {
+  const parts = category.name.split("/").map((part) => part.trim()).filter(Boolean);
+  if (parts.length < 3) {
+    return category.name;
+  }
+
+  const [tr, en, pt] = parts;
+  return [en, tr, pt].filter(Boolean).join(" / ");
+}
+
 export function contentParts(entry: ContentSource) {
   return {
     tr: entry.contentTr?.trim() || "",

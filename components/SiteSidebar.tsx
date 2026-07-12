@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { primaryTitle, type Category, type Post } from "@/lib/api";
+import { categoryName, primaryTitle, type Category, type Post } from "@/lib/api";
 
 export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts: Post[]; categories: Category[]; archivePosts?: Post[] }) {
   const archives = archiveLinks(archivePosts);
@@ -42,7 +42,7 @@ export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts
           <div className="sidebar-link-list">
             {categories.map((category) => (
               <Link href={`/category/${category.slug}`} key={category.id}>
-                {category.name}
+                {categoryName(category)}
               </Link>
             ))}
           </div>
