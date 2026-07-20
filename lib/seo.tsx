@@ -1,0 +1,158 @@
+import type { ReactNode } from "react";
+
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://eskipano.com").replace(/\/$/, "");
+export const SITE_NAME = "Eski Pano";
+
+export type BreadcrumbItem = {
+  name: string;
+  href: string;
+};
+
+type JsonLdProps = {
+  data: Record<string, unknown> | Array<Record<string, unknown>>;
+};
+
+export function absoluteUrl(path: string) {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+export function JsonLd({ data }: JsonLdProps) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify(data).replace(/</g, "\\u003c")
+      }}
+    />
+  );
+}
+
+export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.href)
+    }))
+  };
+}
+
+export function organizationJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: absoluteUrl("/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30.png")
+  };
+}
+
+export function websiteJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    inLanguage: ["en", "tr", "pt-BR"],
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${SITE_URL}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string"
+    }
+  };
+}
+
+export function webPageJsonLd({
+  title,
+  description,
+  path
+}: {
+  title: string;
+  description?: string | null;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: title,
+    description: description || undefined,
+    url: absoluteUrl(path),
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL
+    },
+    inLanguage: ["en", "tr", "pt-BR"]
+  };
+}
+
+export function collectionPageJsonLd({
+  title,
+  description,
+  path
+}: {
+  title: string;
+  description?: string | null;
+  path: string;
+}) {
+  return {
+    ...webPageJsonLd({ title, description, path }),
+    "@type": "CollectionPage"
+  };
+}
+
+export function blogPostingJsonLd({
+  title,
+  description,
+  path,
+  image,
+  datePublished,
+  keywords,
+  articleBody
+}: {
+  title: string;
+  description?: string | null;
+  path: string;
+  image?: string | null;
+  datePublished?: string | null;
+  keywords?: string[];
+  articleBody?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: title,
+    description: description || undefined,
+    url: absoluteUrl(path),
+    mainEntityOfPage: absoluteUrl(path),
+    image: image ? [absoluteUrl(image)] : undefined,
+    datePublished: datePublished || undefined,
+    dateModified: datePublished || undefined,
+    author: {
+      "@type": "Organization",
+      name: SITE_NAME
+    },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: absoluteUrl("/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30.png")
+      }
+    },
+    keywords: keywords?.length ? keywords.join(", ") : undefined,
+    articleBody,
+    inLanguage: ["en", "tr", "pt-BR"]
+  };
+}
+
+export function SchemaGroup({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}

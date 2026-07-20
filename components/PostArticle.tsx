@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { contentParts, mediaUrl, plainText, primaryTitle, subtitleParts, titleParts, type Category, type Post } from "@/lib/api";
+import { categoryName, contentParts, mediaUrl, plainText, primaryTitle, subtitleParts, titleParts, type Category, type Post } from "@/lib/api";
+import { blogPostingJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
 export function buildPostMetadata(post: Post): Metadata {
   const title = post.seoTitle || primaryTitle(post);
@@ -26,11 +29,36 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
   const titles = titleParts(post);
   const contents = contentParts(post);
   const subtitles = subtitleParts(post);
+  const title = primaryTitle(post);
+  const category = post.categories[0];
+  const breadcrumbs = [
+    { name: "Home", href: "/" },
+    ...(category ? [{ name: categoryName(category), href: `/category/${category.slug}` }] : []),
+    { name: title, href: `/${post.slug}` }
+  ];
+  const description = post.seoDescription || plainText(contents.en || contents.tr || contents.pt || "", 180);
+  const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : null;
+  const navigationPosts = archivePosts?.length ? archivePosts : posts;
 
   return (
     <div className="content-with-sidebar">
       <article className="article">
-        <h1>{primaryTitle(post)}</h1>
+        <JsonLd
+          data={[
+            breadcrumbJsonLd(breadcrumbs),
+            blogPostingJsonLd({
+              title,
+              description,
+              path: `/${post.slug}`,
+              image,
+              datePublished: post.publishedAt,
+              keywords: post.tags.map((tag) => tag.name),
+              articleBody: plainText([contents.en, contents.tr, contents.pt].filter(Boolean).join(" "), 5000)
+            })
+          ]}
+        />
+        <Breadcrumbs items={breadcrumbs} />
+        <h1>{title}</h1>
         <div className="article-title-translations" aria-label="Diğer dillerde başlıklar">
           {titles.tr ? <p>🇹🇷 {titles.tr}</p> : null}
           {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
@@ -48,6 +76,8 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
         ) : null}
         {post.publishedAt ? <p className="article-meta">{formatPostedDate(post.publishedAt)}</p> : null}
         <LanguageContent post={post} contents={contents} subtitles={subtitles} />
+        <ArticleTags tags={post.tags} />
+        <AdjacentPosts currentPost={post} posts={navigationPosts} />
       </article>
       <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />
     </div>
@@ -92,6 +122,58 @@ function LanguageContent({
         </section>
       ))}
     </div>
+  );
+}
+
+function AdjacentPosts({ currentPost, posts }: { currentPost: Post; posts: Post[] }) {
+  const ordered = posts
+    .filter((item) => item.id !== currentPost.id)
+    .sort((a, b) => a.id - b.id);
+  const previous = [...ordered].reverse().find((item) => item.id < currentPost.id);
+  const next = ordered.find((item) => item.id > currentPost.id);
+
+  if (!previous && !next) {
+    return null;
+  }
+
+  return (
+    <nav className="adjacent-posts" aria-label="Önceki ve sonraki yazılar">
+      {previous ? (
+        <Link className="adjacent-post adjacent-post-previous" href={`/${previous.slug}`}>
+          <span>Previous | Önceki | Anterior</span>
+          <strong>{primaryTitle(previous)}</strong>
+        </Link>
+      ) : (
+        <span />
+      )}
+      {next ? (
+        <Link className="adjacent-post adjacent-post-next" href={`/${next.slug}`}>
+          <span>Next | Sonraki | Próximo</span>
+          <strong>{primaryTitle(next)}</strong>
+        </Link>
+      ) : (
+        <span />
+      )}
+    </nav>
+  );
+}
+
+function ArticleTags({ tags }: { tags: Post["tags"] }) {
+  if (!tags.length) {
+    return null;
+  }
+
+  return (
+    <section className="article-tags" aria-labelledby="article-tags-title">
+      <h2 id="article-tags-title">Tags | Etiketler | Tags</h2>
+      <div className="tag-list">
+        {tags.map((tag) => (
+          <Link href={`/search?q=${encodeURIComponent(tag.name)}`} key={tag.id}>
+            {tag.name}
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }
 

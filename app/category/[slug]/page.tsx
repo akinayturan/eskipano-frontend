@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -33,12 +35,19 @@ export default async function CategoryPage({ params, searchParams }: Props) {
     getCategories().catch(() => [])
   ]);
   const category = categories.find((item) => item.slug === slug);
+  const title = category ? categoryName(category) : "Category";
   const pagination = paginateItems(posts, requestedPage);
+  const breadcrumbs = [
+    { name: "Home", href: "/" },
+    { name: title, href: `/category/${slug}` }
+  ];
 
   return (
     <>
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, description: category?.description, path: `/category/${slug}` })]} />
+      <Breadcrumbs items={breadcrumbs} />
       <section className="section-heading">
-        <h1>{category ? categoryName(category) : "Category"}</h1>
+        <h1>{title}</h1>
         {category?.description ? <p>{category.description}</p> : null}
       </section>
       <div className="content-with-sidebar">

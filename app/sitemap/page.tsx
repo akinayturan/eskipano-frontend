@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { getPage, getPages, getPosts, primaryTitle, titleParts } from "@/lib/api";
+import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +18,18 @@ export default async function SitemapPage() {
     getPosts().catch(() => [])
   ]);
   const titles = page ? titleParts(page) : null;
+  const title = titles?.en || titles?.tr || "Sitemap";
+  const breadcrumbs = [
+    { name: "Home", href: "/" },
+    { name: title, href: "/sitemap" }
+  ];
 
   return (
     <article className="article page-article">
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: metadata.description as string, path: "/sitemap" })]} />
+      <Breadcrumbs items={breadcrumbs} />
       <p className="page-kicker">EN / TR / PT</p>
-      <h1>{titles?.en || titles?.tr || "Sitemap"}</h1>
+      <h1>{title}</h1>
       {titles ? (
         <div className="article-title-translations" aria-label="Diğer dillerde sayfa başlıkları">
           {titles.tr ? <p>🇹🇷 {titles.tr}</p> : null}

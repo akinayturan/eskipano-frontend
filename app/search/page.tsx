@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { getPosts, plainText, primaryTitle } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -36,11 +38,18 @@ export default async function SearchPage({ searchParams }: Props) {
     })
     : [];
   const pagination = paginateItems(results, requestedPage);
+  const title = "Search | Arama | Busca";
+  const breadcrumbs = [
+    { name: "Home", href: "/" },
+    { name: title, href: q ? `/search?q=${encodeURIComponent(q)}` : "/search" }
+  ];
 
   return (
     <>
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, description: "Search Eski Pano posts.", path: q ? `/search?q=${encodeURIComponent(q)}` : "/search" })]} />
+      <Breadcrumbs items={breadcrumbs} />
       <section className="section-heading">
-        <h1>Search | Arama | Busca</h1>
+        <h1>{title}</h1>
         <p>{query ? `${results.length} results for "${q}" | "${q}" için ${results.length} sonuç` : "Type a word to search posts. | Yazılarda aramak istediğiniz kelimeyi yazın."}</p>
       </section>
       <form className="search-form search-form-wide" action="/search">

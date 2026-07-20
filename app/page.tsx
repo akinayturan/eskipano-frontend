@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -21,9 +23,27 @@ export default async function HomePage({ searchParams }: Props) {
   const visiblePosts = archive ? posts.filter((post) => isArchivePost(post.publishedAt, archive)) : posts;
   const archiveLabel = archive ? formatArchiveLabel(archive) : null;
   const pagination = paginateItems(visiblePosts, requestedPage);
+  const pageTitle = archiveLabel ?? "New Selections | Yeni Seçkiler | Novas Seleções";
+  const breadcrumbs = archiveLabel
+    ? [
+      { name: "Home", href: "/" },
+      { name: archiveLabel, href: `/?archive=${archive}` }
+    ]
+    : [];
 
   return (
     <>
+      <JsonLd
+        data={[
+          collectionPageJsonLd({
+            title: pageTitle,
+            description: "Retro, history and vintage stories in English, Turkish and Brazilian Portuguese.",
+            path: archive ? `/?archive=${archive}` : "/"
+          }),
+          ...(breadcrumbs.length ? [breadcrumbJsonLd(breadcrumbs)] : [])
+        ]}
+      />
+      <Breadcrumbs items={breadcrumbs} />
       <section className="masthead" aria-labelledby="home-title">
         <div className="masthead-copy">
           <div className="site-lines" aria-label="Üç dilli yayın tanımı">
@@ -48,7 +68,7 @@ export default async function HomePage({ searchParams }: Props) {
       ) : null}
 
       <section className="section-heading">
-        <h2>{archiveLabel ?? "New Selections | Yeni Seçkiler | Novas Seleções"}</h2>
+        <h2>{pageTitle}</h2>
         <p>Each article can be read in blocks of English, Turkish, and Brazilian Portuguese. | Her yazı İngilizce, Türkçe ve Brezilya Portekizcesi bloklarıyla okunabilir. | Cada artigo pode ser lido em blocos de inglês, turco e português brasileiro.</p>
       </section>
       <PostGrid posts={pagination.items} />

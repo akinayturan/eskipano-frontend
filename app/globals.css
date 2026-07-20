@@ -396,6 +396,55 @@ img {
   overflow: hidden;
 }
 
+.breadcrumbs {
+  margin: 28px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.article .breadcrumbs {
+  margin: 0 0 18px;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-right: 8px;
+  color: var(--line);
+}
+
+.breadcrumbs a {
+  color: var(--blue);
+}
+
+.breadcrumbs a:hover {
+  color: var(--teal);
+}
+
+.breadcrumbs span {
+  display: inline-block;
+  max-width: min(72vw, 720px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .article {
   max-width: 860px;
   padding: 48px 0 82px;
@@ -509,6 +558,86 @@ img {
 
 .article-content {
   font-size: 18px;
+}
+
+.article-tags {
+  margin-top: 42px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.article-tags h2 {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tag-list a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 8px 12px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.tag-list a:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
+.adjacent-posts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.adjacent-post {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 14px;
+}
+
+.adjacent-post:hover {
+  border-color: var(--teal);
+}
+
+.adjacent-post span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.adjacent-post strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.adjacent-post-next {
+  text-align: right;
 }
 
 .page-article {
@@ -697,6 +826,14 @@ img {
   .grid,
   .grid-compact {
     grid-template-columns: 1fr;
+  }
+
+  .adjacent-posts {
+    grid-template-columns: 1fr;
+  }
+
+  .adjacent-post-next {
+    text-align: left;
   }
 
   .wp-page-content {

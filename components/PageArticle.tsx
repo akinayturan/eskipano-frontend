@@ -1,4 +1,6 @@
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { contentParts, primaryTitle, titleParts, type Page } from "@/lib/api";
+import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
 
 type Props = {
   page: Page;
@@ -8,13 +10,20 @@ type Props = {
 export function PageArticle({ page, fallbackTitle }: Props) {
   const titles = titleParts(page);
   const contents = contentParts(page);
+  const title = primaryTitle(page) || fallbackTitle;
   const hasSplitContent = Boolean(contents.tr || contents.en || contents.pt);
   const rawContent = normalizeInternalLinks(page.content);
+  const breadcrumbs = [
+    { name: "Home", href: "/" },
+    { name: title, href: `/${page.slug}` }
+  ];
 
   return (
     <article className="article page-article">
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: page.seoDescription || page.excerpt, path: `/${page.slug}` })]} />
+      <Breadcrumbs items={breadcrumbs} />
       <p className="page-kicker">EN / TR / PT</p>
-      <h1>{primaryTitle(page) || fallbackTitle}</h1>
+      <h1>{title}</h1>
       <div className="article-title-translations" aria-label="Diğer dillerde sayfa başlıkları">
         {titles.tr ? <p>🇹🇷 {titles.tr}</p> : null}
         {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}

@@ -62,6 +62,10 @@ export type Page = {
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
 const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 
+type PaginatedResponse<T> = {
+  data: T[];
+};
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
@@ -75,11 +79,16 @@ async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+function unwrapList<T>(response: T[] | PaginatedResponse<T>) {
+  return Array.isArray(response) ? response : response.data;
+}
+
 export function getPosts(params?: { category?: string; tag?: string; take?: number; includeContent?: boolean }) {
   const query = new URLSearchParams({
     publishedOnly: "true",
     postType: "post",
-    includeContent: String(params?.includeContent ?? false)
+    includeContent: String(params?.includeContent ?? false),
+    itemPerPage: "-1"
   });
 
   if (params?.category) {
@@ -94,7 +103,7 @@ export function getPosts(params?: { category?: string; tag?: string; take?: numb
     query.set("take", String(params.take));
   }
 
-  return fetchJson<Post[]>(`/posts?${query}`);
+  return fetchJson<Post[] | PaginatedResponse<Post>>(`/posts?${query}`).then(unwrapList);
 }
 
 export function getPost(slug: string) {
