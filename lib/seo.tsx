@@ -50,7 +50,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl("/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30.png")
+    logo: absoluteUrl("/logo.png")
   };
 }
 
@@ -144,7 +144,7 @@ export function blogPostingJsonLd({
       name: SITE_NAME,
       logo: {
         "@type": "ImageObject",
-        url: absoluteUrl("/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30.png")
+        url: absoluteUrl("/logo.png")
       }
     },
     keywords: keywords?.length ? keywords.join(", ") : undefined,

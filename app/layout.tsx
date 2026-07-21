@@ -5,7 +5,7 @@ import "./globals.css";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
 const apiOrigin = apiUrl.replace(/\/api\/?$/, "");
-const siteLogo = `${apiOrigin}/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30.png`;
+const siteLogo = "/logo.png";
 const siteOgImage = `${apiOrigin}/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png`;
 
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: siteLogo,
-    apple: `${apiOrigin}/uploads/2026/02/cropped-Screenshot-2026-02-24-at-18.18.30-180x180.png`
+    apple: siteLogo
   }
 };
 
