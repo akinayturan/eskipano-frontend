@@ -3,6 +3,7 @@ name: "Deploy"
 env:
   NEXT_PUBLIC_API_URL: https://eskipano.com/api
   NEXT_PUBLIC_SITE_URL: https://eskipano.com
+  NEXT_PUBLIC_GOOGLE_ANALYTICS_ID: G-64Z0WSB16W
 
 on:
   push:
