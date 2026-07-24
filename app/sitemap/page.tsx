@@ -15,7 +15,7 @@ export default async function SitemapPage() {
   const [page, pages, posts] = await Promise.all([
     getPage("sitemap").catch(() => null),
     getPages().catch(() => []),
-    getPosts().catch(() => [])
+    getPosts({ take: 200 }).catch(() => [])
   ]);
   const titles = page ? titleParts(page) : null;
   const title = titles?.en || titles?.tr || "Sitemap";
@@ -49,6 +49,9 @@ export default async function SitemapPage() {
         </section>
         <section>
           <h2>Posts | Yazılar | Postagens</h2>
+          <p className="muted-text">
+            Latest 200 published posts are listed here. Full index is available at <Link href="/sitemap.xml">sitemap.xml</Link>.
+          </p>
           <div className="sidebar-link-list">
             {posts.map((item) => (
               <Link href={`/${item.slug}`} key={item.id}>
