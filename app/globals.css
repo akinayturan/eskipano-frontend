@@ -560,6 +560,13 @@ img {
   font-size: 18px;
 }
 
+.post-article-content {
+  background-color: #ffffff;
+  border: 1px dashed #ccc;
+  border-radius: 10px;
+  padding: 24px;
+}
+
 .article-tags {
   margin-top: 42px;
   border-top: 1px solid var(--line);

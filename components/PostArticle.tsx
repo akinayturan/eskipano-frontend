@@ -127,7 +127,7 @@ function LanguageContent({
           ) : (
             <h2 className="language-heading language-heading-label-only">{section.label}</h2>
           )}
-          <div className="article-content" dangerouslySetInnerHTML={{ __html: normalizeArticleHeadings(section.html) }} />
+          <div className="article-content post-article-content" dangerouslySetInnerHTML={{ __html: normalizeArticleHeadings(section.html) }} />
         </section>
       ))}
     </div>

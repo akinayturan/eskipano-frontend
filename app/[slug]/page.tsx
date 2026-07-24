@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PageArticle } from "@/components/PageArticle";
-import { buildPostMetadata, PostArticle } from "@/components/PostArticle";
-import { getCategories, getPage, getPost, getPosts, plainText, primaryTitle, type Page, type Post } from "@/lib/api";
+import { getPageModuleMetadata, PageModule } from "@/modules/Page/PageModule";
+import { getPostModuleMetadata, PostModule } from "@/modules/Post/PostModule";
+import { getCategories, getPage, getPost, getPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +15,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const page = await getPage(slug).catch(() => null);
 
   if (page) {
-    return buildPageMetadata(page);
+    return getPageModuleMetadata(page);
   }
 
   const post = await getPost(slug).catch(() => null);
-  return post ? buildPostMetadata(post) : {};
+  return post ? getPostModuleMetadata(post) : {};
 }
 
 export default async function SlugPage({ params }: Props) {
@@ -27,7 +27,7 @@ export default async function SlugPage({ params }: Props) {
   const page = await getPage(slug).catch(() => null);
 
   if (page) {
-    return <PageArticle page={page} fallbackTitle={primaryTitle(page)} />;
+    return <PageModule page={page} />;
   }
 
   const [post, posts, archivePosts, categories] = await Promise.all([
@@ -41,17 +41,5 @@ export default async function SlugPage({ params }: Props) {
     notFound();
   }
 
-  return <PostArticle post={post} posts={posts} categories={categories} archivePosts={archivePosts} />;
-}
-
-function buildPageMetadata(page: Page): Metadata {
-  const title = page.seoTitle || primaryTitle(page);
-  const description = page.seoDescription || page.excerpt || plainText(page.content, 155);
-
-  return {
-    title,
-    description,
-    alternates: page.canonicalUrl ? { canonical: page.canonicalUrl } : undefined,
-    robots: page.noIndex ? { index: false, follow: false } : undefined
-  };
+  return <PostModule post={post} posts={posts} categories={categories} archivePosts={archivePosts} />;
 }

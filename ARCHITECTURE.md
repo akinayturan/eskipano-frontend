@@ -9,6 +9,7 @@ website pattern, adapted for a lean content site.
 app/                  Next.js App Router pages and metadata
 layout/               Site shell: Layout, Header, Footer
 components/           Reusable article, grid, sidebar, breadcrumb, pagination UI
+modules/              Template-style page/post modules and metadata helpers
 lib/                  API access, SEO JSON-LD helpers, pagination helpers
 public/               Static logo, favicon, robots.txt
 ```
@@ -23,6 +24,9 @@ public/               Static logo, favicon, robots.txt
   URL behavior required by Eski Pano.
 - SEO metadata and JSON-LD are generated from backend fields first, with readable
   fallbacks when optional SEO fields are absent.
+- `/sitemap.xml` is a sitemap index. Public URL chunks are served from
+  `/sitemap/{global|page|post}/{page}/sitemap.xml`, with at most 500 records per
+  chunk.
 - Google Analytics is included through `@next/third-parties/google` and controlled
   by `NEXT_PUBLIC_GOOGLE_ANALYTICS_ID`.
 
@@ -30,10 +34,9 @@ public/               Static logo, favicon, robots.txt
 
 - The full template uses `assets/style.scss`; this project uses `app/globals.css`
   because it started as a compact Next.js site and has no Bootstrap/Sass need yet.
-- The full template recommends `modules/{Type}` for larger route types. Current
-  `PageArticle` and `PostArticle` components are small enough to remain in
-  `components/`; move them into `modules/Page` and `modules/Post` if the route
-  rendering grows.
+- Backend-driven slug rendering is routed through `modules/Page/PageModule.tsx`
+  and `modules/Post/PostModule.tsx`. The detailed article renderers stay in
+  `components/` because they are also reusable presentation components.
 - `tsconfig.json` keeps `allowJs: false` because the public frontend is TypeScript
   only.
 - No public auth/session providers are included because Eski Pano public pages do

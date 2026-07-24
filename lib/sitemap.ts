@@ -1,0 +1,99 @@
+import { type Page, type Post } from "@/lib/api";
+import { SITE_URL, absoluteUrl } from "@/lib/seo";
+
+export const SITEMAP_CHUNK_SIZE = 500;
+
+export type SitemapEntry = {
+  url: string;
+  lastModified?: Date | string | null;
+  changeFrequency?: string;
+  priority?: number;
+};
+
+export function chunkCount(total: number) {
+  return Math.max(1, Math.ceil(total / SITEMAP_CHUNK_SIZE));
+}
+
+export function chunkItems<T>(items: T[], page: number) {
+  const safePage = Number.isFinite(page) && page > 0 ? Math.floor(page) : 1;
+  const start = (safePage - 1) * SITEMAP_CHUNK_SIZE;
+  return items.slice(start, start + SITEMAP_CHUNK_SIZE);
+}
+
+export function fixedRouteEntries(): SitemapEntry[] {
+  return [
+    {
+      url: absoluteUrl("/"),
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 1
+    }
+  ];
+}
+
+export function pageEntries(pages: Page[]): SitemapEntry[] {
+  return pages.map((page) => ({
+    url: absoluteUrl(`/${page.slug}`),
+    lastModified: page.publishedAt,
+    changeFrequency: "monthly",
+    priority: page.slug === "sitemap" ? 0.4 : 0.7
+  }));
+}
+
+export function postEntries(posts: Post[]): SitemapEntry[] {
+  return posts.map((post) => ({
+    url: absoluteUrl(`/${post.slug}`),
+    lastModified: post.publishedAt,
+    changeFrequency: "weekly",
+    priority: 0.8
+  }));
+}
+
+export function sitemapIndexXml(locations: string[]) {
+  return xmlResponse(`<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${locations.map((location) => `  <sitemap><loc>${escapeXml(location)}</loc></sitemap>`).join("\n")}
+</sitemapindex>`);
+}
+
+export function urlSetXml(entries: SitemapEntry[]) {
+  return xmlResponse(`<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries.map(sitemapUrlXml).join("\n")}
+</urlset>`);
+}
+
+export function sitemapChunkUrl(type: string, page: number) {
+  return `${SITE_URL}/sitemap/${type}/${page}/sitemap.xml`;
+}
+
+function sitemapUrlXml(entry: SitemapEntry) {
+  const lastModified = entry.lastModified ? new Date(entry.lastModified).toISOString() : null;
+
+  return [
+    "  <url>",
+    `    <loc>${escapeXml(entry.url)}</loc>`,
+    lastModified ? `    <lastmod>${escapeXml(lastModified)}</lastmod>` : null,
+    entry.changeFrequency ? `    <changefreq>${escapeXml(entry.changeFrequency)}</changefreq>` : null,
+    typeof entry.priority === "number" ? `    <priority>${entry.priority}</priority>` : null,
+    "  </url>"
+  ].filter(Boolean).join("\n");
+}
+
+function xmlResponse(xml: string) {
+  return new Response(xml, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=300, s-maxage=300"
+    }
+  });
+}
+
+function escapeXml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
