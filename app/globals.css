@@ -453,7 +453,7 @@ img {
 .article h1 {
   margin: 0 0 14px;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: clamp(26px, 3vw, 28px);
   line-height: 1.04;
   letter-spacing: 0;
 }

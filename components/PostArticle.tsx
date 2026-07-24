@@ -60,8 +60,8 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
         <Breadcrumbs items={breadcrumbs} />
         <h1>{title}</h1>
         <div className="article-title-translations" aria-label="Diğer dillerde başlıklar">
-          {titles.tr ? <p>🇹🇷 {titles.tr}</p> : null}
-          {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
+          {titles.tr ? <p>🇹🇷 | {titles.tr}</p> : null}
+          {titles.pt ? <p>🇵🇹 | {titles.pt}</p> : null}
         </div>
         {post.featuredImage?.publicUrl ? (
           <Image
