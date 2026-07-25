@@ -81,9 +81,12 @@ function sitemapUrlXml(entry: SitemapEntry) {
 }
 
 function xmlResponse(xml: string) {
+  const body = new TextEncoder().encode(xml);
+
   return new Response(xml, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
+      "content-length": String(body.byteLength),
       "cache-control": "public, max-age=300, s-maxage=300"
     }
   });
