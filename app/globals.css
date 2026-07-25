@@ -1,15 +1,5 @@
-:root {
-  color-scheme: light;
-  --ink: #171815;
-  --muted: #62665f;
-  --paper: #f8f7f2;
-  --surface: #ffffff;
-  --line: #d8d5ca;
-  --teal: #176b62;
-  --blue: #274c77;
-  --red: #b33a2e;
-  --gold: #a97824;
-}
+@import "../assets/theme.css";
+@import "../assets/accessibility.css";
 
 * {
   box-sizing: border-box;
@@ -27,34 +17,8 @@ a {
   text-decoration: none;
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid rgba(23, 107, 98, 0.45);
-  outline-offset: 3px;
-}
-
 img {
   display: block;
-}
-
-.skip-link {
-  position: fixed;
-  left: 16px;
-  top: 16px;
-  z-index: 100;
-  transform: translateY(-140%);
-  border: 1px solid var(--ink);
-  border-radius: 8px;
-  background: var(--surface);
-  padding: 10px 14px;
-  color: var(--ink);
-  font-weight: 900;
-  transition: transform 0.15s ease;
-}
-
-.skip-link:focus {
-  transform: translateY(0);
 }
 
 .shell {
@@ -64,7 +28,7 @@ img {
 
 .site-header {
   border-bottom: 1px solid var(--line);
-  background: rgba(248, 247, 242, 0.92);
+  background: var(--header-bg);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -354,7 +318,7 @@ img {
   aspect-ratio: 4 / 3;
   object-fit: cover;
   border-radius: 8px;
-  background: #e5e0d5;
+  background: var(--line);
 }
 
 .post-card h2 {
@@ -598,8 +562,8 @@ img {
 }
 
 .post-article-content {
-  background-color: #ffffff;
-  border: 1px dashed #ccc;
+  background-color: var(--surface);
+  border: 1px dashed var(--line);
   border-radius: 10px;
   padding: 24px;
 }
@@ -814,7 +778,7 @@ img {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 14px 34px rgba(23, 24, 21, 0.06);
+  box-shadow: 0 14px 34px var(--shadow);
   padding: 0 20px;
 }
 
@@ -903,5 +867,21 @@ img {
 
   .language-heading {
     gap: 8px;
+  }
+
+  .breadcrumbs ol {
+    align-items: flex-start;
+  }
+
+  .breadcrumbs li:last-child {
+    flex-basis: 100%;
+  }
+
+  .breadcrumbs .breadcrumb-current {
+    display: -webkit-box;
+    max-width: 100%;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 }

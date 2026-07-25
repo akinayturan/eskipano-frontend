@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { categoryName, getCategories, getPosts } from "@/lib/api";
+import { categoryName, getCategories, getPostArchives, getPosts, getRecentPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
@@ -38,9 +38,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const requestedPage = pageFromParam((await searchParams)?.page);
-  const [posts, archivePosts, categories] = await Promise.all([
+  const [posts, recentPosts, archives, categories] = await Promise.all([
     getPosts({ category: slug }).catch(() => []),
-    getPosts().catch(() => []),
+    getRecentPosts(5).catch(() => []),
+    getPostArchives(12).catch(() => []),
     getCategories().catch(() => [])
   ]);
   const category = categories.find((item) => item.slug === slug);
@@ -76,7 +77,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           <PostGrid posts={pagination.items} compact emptyMessage="No posts in this category yet. | Bu kategoride henüz yazı yok. | Ainda não há postagens nesta categoria." />
           <Pagination basePath={`/category/${slug}`} currentPage={pagination.page} totalPages={pagination.totalPages} />
         </div>
-        <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />
+        <SiteSidebar posts={recentPosts} categories={categories} archives={archives} />
       </div>
     </>
   );

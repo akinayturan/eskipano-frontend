@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import {type Category, categoryName, type Post, primaryTitle} from '@/lib/api';
+import {type Category, categoryName, type Post, type PostArchive, primaryTitle} from '@/lib/api';
 
-export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts: Post[]; categories: Category[]; archivePosts?: Post[] }) {
-  const archives = archiveLinks(archivePosts);
+export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[]; categories: Category[]; archives?: PostArchive[] }) {
 
   return (
     <aside className="site-sidebar" aria-label="Yan menü">
@@ -29,7 +28,7 @@ export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts
           <div className="sidebar-link-list sidebar-compact-list">
             {archives.map((archive) => (
               <Link href={`/?archive=${archive.key}`} key={archive.key}>
-                {archive.label}
+                {archiveLabel(archive)}
               </Link>
             ))}
           </div>
@@ -76,23 +75,10 @@ export function SiteSidebar({ posts, categories, archivePosts = posts }: { posts
   );
 }
 
-function archiveLinks(posts: Post[]) {
-  const enFormatter = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" });
-  const trFormatter = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric" });
-  const ptFormatter = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" });
-  const seen = new Map<string, string>();
-
-  for (const post of posts) {
-    if (!post.publishedAt) {
-      continue;
-    }
-
-    const date = new Date(post.publishedAt);
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
-    if (!seen.has(key)) {
-      seen.set(key, `${enFormatter.format(date)} | ${trFormatter.format(date)} | ${ptFormatter.format(date)}`);
-    }
-  }
-
-  return Array.from(seen, ([key, label]) => ({ key, label })).slice(0, 8);
+function archiveLabel(archive: PostArchive) {
+  const date = new Date(Date.UTC(archive.year, archive.month - 1, 1));
+  const en = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  const tr = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  const pt = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  return `${en} | ${tr} | ${pt} (${archive.count})`;
 }

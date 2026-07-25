@@ -15,7 +15,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
           return (
             <li key={`${item.href}-${index}`}>
               {isCurrent ? (
-                <span aria-current="page">{item.name}</span>
+                <span aria-current="page" className="breadcrumb-current">{item.name}</span>
               ) : (
                 <Link href={item.href}>{item.name}</Link>
               )}

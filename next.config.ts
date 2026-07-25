@@ -2,6 +2,28 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  async rewrites() {
+    return {
+      beforeFiles: [
+        {
+          source: "/sitemap.xml",
+          destination: "/seo/sitemap-index"
+        },
+        {
+          source: "/sitemap-global-:page.xml",
+          destination: "/seo/sitemap/global/:page"
+        },
+        {
+          source: "/sitemap-page-:page.xml",
+          destination: "/seo/sitemap/page/:page"
+        },
+        {
+          source: "/sitemap-post-:page.xml",
+          destination: "/seo/sitemap/post/:page"
+        }
+      ]
+    };
+  },
   images: {
     remotePatterns: [
       {

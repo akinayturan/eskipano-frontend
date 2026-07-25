@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { categoryName, contentParts, mediaUrl, plainText, primaryTitle, subtitleParts, titleParts, type Category, type Post } from "@/lib/api";
+import { categoryName, contentParts, mediaUrl, plainText, primaryTitle, subtitleParts, titleParts, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
 import { blogPostingJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
 export function buildPostMetadata(post: Post): Metadata {
@@ -35,7 +35,7 @@ export function buildPostMetadata(post: Post): Metadata {
   };
 }
 
-export function PostArticle({ post, posts, categories, archivePosts }: { post: Post; posts: Post[]; categories: Category[]; archivePosts?: Post[] }) {
+export function PostArticle({ post, posts, categories, adjacent, archives }: { post: Post; posts: Post[]; categories: Category[]; adjacent?: AdjacentPosts | null; archives?: PostArchive[] }) {
   const titles = titleParts(post);
   const contents = contentParts(post);
   const subtitles = subtitleParts(post);
@@ -48,7 +48,6 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
   ];
   const description = post.seoDescription || plainText(contents.en || contents.tr || contents.pt || "", 180);
   const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : null;
-  const navigationPosts = archivePosts?.length ? archivePosts : posts;
 
   return (
     <div className="content-with-sidebar">
@@ -87,9 +86,9 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
         {post.publishedAt ? <p className="article-meta">{formatPostedDate(post.publishedAt)}</p> : null}
         <LanguageContent post={post} contents={contents} subtitles={subtitles} />
         <ArticleTags tags={post.tags} />
-        <AdjacentPosts currentPost={post} posts={navigationPosts} />
+        <AdjacentPosts adjacent={adjacent} />
       </article>
-      <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />
+      <SiteSidebar posts={posts} categories={categories} archives={archives} />
     </div>
   );
 }
@@ -144,12 +143,9 @@ function LanguageContent({
   );
 }
 
-function AdjacentPosts({ currentPost, posts }: { currentPost: Post; posts: Post[] }) {
-  const ordered = posts
-    .filter((item) => item.id !== currentPost.id)
-    .sort((a, b) => a.id - b.id);
-  const previous = [...ordered].reverse().find((item) => item.id < currentPost.id);
-  const next = ordered.find((item) => item.id > currentPost.id);
+function AdjacentPosts({ adjacent }: { adjacent?: AdjacentPosts | null }) {
+  const previous = adjacent?.previous;
+  const next = adjacent?.next;
 
   if (!previous && !next) {
     return null;

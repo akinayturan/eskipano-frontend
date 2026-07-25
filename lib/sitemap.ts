@@ -64,7 +64,7 @@ ${entries.map(sitemapUrlXml).join("\n")}
 }
 
 export function sitemapChunkUrl(type: string, page: number) {
-  return `${SITE_URL}/sitemap/${type}/${page}/sitemap.xml`;
+  return `${SITE_URL}/sitemap-${type}-${page}.xml`;
 }
 
 function sitemapUrlXml(entry: SitemapEntry) {

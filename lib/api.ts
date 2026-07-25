@@ -38,6 +38,18 @@ export type Post = {
   tags: Tag[];
 };
 
+export type AdjacentPosts = {
+  previous?: Post | null;
+  next?: Post | null;
+};
+
+export type PostArchive = {
+  key: string;
+  year: number;
+  month: number;
+  count: number;
+};
+
 export type Page = {
   id: number;
   title: string;
@@ -83,12 +95,12 @@ function unwrapList<T>(response: T[] | PaginatedResponse<T>) {
   return Array.isArray(response) ? response : response.data;
 }
 
-export function getPosts(params?: { category?: string; tag?: string; take?: number; includeContent?: boolean }) {
+export function getPosts(params?: { category?: string; tag?: string; take?: number; includeContent?: boolean; page?: number; itemPerPage?: number }) {
   const query = new URLSearchParams({
     publishedOnly: "true",
     postType: "post",
     includeContent: String(params?.includeContent ?? false),
-    itemPerPage: "-1"
+    itemPerPage: String(params?.itemPerPage ?? -1)
   });
 
   if (params?.category) {
@@ -103,11 +115,31 @@ export function getPosts(params?: { category?: string; tag?: string; take?: numb
     query.set("take", String(params.take));
   }
 
+  if (params?.page) {
+    query.set("page", String(params.page));
+  }
+
   return fetchJson<Post[] | PaginatedResponse<Post>>(`/posts?${query}`).then(unwrapList);
 }
 
 export function getPost(slug: string) {
   return fetchJson<Post>(`/posts/${slug}`);
+}
+
+export function getPostCount() {
+  return fetchJson<{ count: number }>("/posts/count?publishedOnly=true&postType=post").then((result) => result.count);
+}
+
+export function getRecentPosts(take = 5) {
+  return fetchJson<Post[]>(`/posts/recent?take=${take}`);
+}
+
+export function getPostArchives(take = 12) {
+  return fetchJson<PostArchive[]>(`/posts/archives?take=${take}`);
+}
+
+export function getAdjacentPosts(slug: string) {
+  return fetchJson<AdjacentPosts>(`/posts/${slug}/adjacent`);
 }
 
 export function getPages(params?: { includeContent?: boolean }) {

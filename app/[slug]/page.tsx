@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPageModuleMetadata, PageModule } from "@/modules/Page/PageModule";
 import { getPostModuleMetadata, PostModule } from "@/modules/Post/PostModule";
-import { getCategories, getPage, getPost, getPosts } from "@/lib/api";
+import { getAdjacentPosts, getCategories, getPage, getPost, getPostArchives, getRecentPosts } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -30,10 +30,11 @@ export default async function SlugPage({ params }: Props) {
     return <PageModule page={page} />;
   }
 
-  const [post, posts, archivePosts, categories] = await Promise.all([
+  const [post, posts, adjacent, archives, categories] = await Promise.all([
     getPost(slug).catch(() => null),
-    getPosts({ take: 12 }).catch(() => []),
-    getPosts().catch(() => []),
+    getRecentPosts(12).catch(() => []),
+    getAdjacentPosts(slug).catch(() => null),
+    getPostArchives(12).catch(() => []),
     getCategories().catch(() => [])
   ]);
 
@@ -41,5 +42,5 @@ export default async function SlugPage({ params }: Props) {
     notFound();
   }
 
-  return <PostModule post={post} posts={posts} categories={categories} archivePosts={archivePosts} />;
+  return <PostModule post={post} posts={posts} categories={categories} adjacent={adjacent} archives={archives} />;
 }
