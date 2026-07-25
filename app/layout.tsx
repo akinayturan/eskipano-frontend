@@ -44,6 +44,13 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("eskipano-theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;}}catch(e){}`
+          }}
+        />
+      </head>
       <body>
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         <Layout logoSrc={siteLogo}>{children}</Layout>

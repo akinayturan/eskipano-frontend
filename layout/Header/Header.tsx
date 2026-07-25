@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Header({ logoSrc }: { logoSrc: string }) {
   return (
@@ -13,6 +14,7 @@ export function Header({ logoSrc }: { logoSrc: string }) {
           <Link href="/about-us">About Us | Hakkımızda | Sobre nós</Link>
           <Link href="/contact">Contact | İletişim | Contato</Link>
         </nav>
+        <ThemeToggle />
       </div>
     </header>
   );

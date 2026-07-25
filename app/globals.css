@@ -71,6 +71,27 @@ img {
   text-transform: uppercase;
 }
 
+.theme-toggle {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 12px;
+  color: var(--blue);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+
 .nav a:hover,
 .brand:hover,
 .pill:hover,
@@ -743,13 +764,12 @@ img {
   border-color: var(--line) !important;
 }
 
-.sitemap-columns {
+.sitemap-sections {
   display: grid;
-  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
   gap: 24px;
 }
 
-.sitemap-columns section {
+.sitemap-sections section {
   margin-bottom: 28px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -758,7 +778,7 @@ img {
   min-width: 0;
 }
 
-.sitemap-columns h2 {
+.sitemap-sections h2 {
   margin: 0 0 14px;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 24px;
@@ -850,7 +870,7 @@ img {
     overflow-x: auto;
   }
 
-  .sitemap-columns {
+  .sitemap-sections {
     grid-template-columns: 1fr;
   }
 

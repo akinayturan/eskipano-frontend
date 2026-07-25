@@ -36,7 +36,7 @@ export default async function SitemapPage() {
           {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
         </div>
       ) : null}
-      <div className="sitemap-columns">
+      <div className="sitemap-sections">
         <section>
           <h2>Pages | Sayfalar | Páginas</h2>
           <div className="sidebar-link-list sidebar-compact-list">
