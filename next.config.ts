@@ -6,10 +6,6 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         {
-          source: "/sitemap.xml",
-          destination: "/seo/sitemap-index"
-        },
-        {
           source: "/sitemap-global-:page.xml",
           destination: "/seo/sitemap/global/:page"
         },
