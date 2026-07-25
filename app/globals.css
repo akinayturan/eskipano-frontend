@@ -589,6 +589,13 @@ img {
   padding: 24px;
 }
 
+.page-article-content {
+  background-color: var(--surface);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 24px;
+}
+
 .article-tags {
   margin-top: 42px;
   border-top: 1px solid var(--line);

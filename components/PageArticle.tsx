@@ -12,7 +12,7 @@ export function PageArticle({ page, fallbackTitle }: Props) {
   const contents = contentParts(page);
   const title = primaryTitle(page) || fallbackTitle;
   const hasSplitContent = Boolean(contents.tr || contents.en || contents.pt);
-  const rawContent = normalizeInternalLinks(page.content);
+  const rawContent = normalizePageContent(page.content);
   const breadcrumbs = [
     { name: "Home", href: "/" },
     { name: title, href: `/${page.slug}` }
@@ -34,24 +34,24 @@ export function PageArticle({ page, fallbackTitle }: Props) {
           {contents.en ? (
             <section className="language-section" lang="en">
               <h2 className="language-heading">🇬🇧 English</h2>
-              <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.en) }} />
+              <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(contents.en) }} />
             </section>
           ) : null}
           {contents.tr ? (
             <section className="language-section" lang="tr">
               <h2 className="language-heading">🇹🇷 Türkçe</h2>
-              <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.tr) }} />
+              <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(contents.tr) }} />
             </section>
           ) : null}
           {contents.pt ? (
             <section className="language-section" lang="pt-BR">
               <h2 className="language-heading">🇵🇹 Português (Brasil)</h2>
-              <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.pt) }} />
+              <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(contents.pt) }} />
             </section>
           ) : null}
         </div>
       ) : (
-        <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: rawContent }} />
+        <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: rawContent }} />
       )}
     </article>
   );
@@ -61,4 +61,11 @@ export function normalizeInternalLinks(html: string) {
   return html
     .replaceAll("https://eskipano.com/", "/")
     .replaceAll("http://eskipano.com/", "/");
+}
+
+function normalizePageContent(html: string) {
+  return normalizeInternalLinks(html)
+    .replace(/\sstyle=(["']).*?\1/gi, "")
+    .replace(/\sbgcolor=(["']).*?\1/gi, "")
+    .replace(/\scolor=(["']).*?\1/gi, "");
 }
