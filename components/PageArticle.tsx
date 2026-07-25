@@ -33,25 +33,19 @@ export function PageArticle({ page, fallbackTitle }: Props) {
         <div className="article-languages">
           {contents.en ? (
             <section className="language-section" lang="en">
-              <div className="language-heading">
-                <h2>🇬🇧 English</h2>
-              </div>
+              <h2 className="language-heading">🇬🇧 English</h2>
               <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.en) }} />
             </section>
           ) : null}
           {contents.tr ? (
             <section className="language-section" lang="tr">
-              <div className="language-heading">
-                <h2>🇹🇷 Türkçe</h2>
-              </div>
+              <h2 className="language-heading">🇹🇷 Türkçe</h2>
               <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.tr) }} />
             </section>
           ) : null}
           {contents.pt ? (
             <section className="language-section" lang="pt-BR">
-              <div className="language-heading">
-                <h2>🇵🇹 Português (Brasil)</h2>
-              </div>
+              <h2 className="language-heading">🇵🇹 Português (Brasil)</h2>
               <div className="article-content wp-page-content" dangerouslySetInnerHTML={{ __html: normalizeInternalLinks(contents.pt) }} />
             </section>
           ) : null}

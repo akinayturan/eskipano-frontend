@@ -1,12 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
-import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Retro, History & Vintage Stories",
+  description: "Eski Pano publishes retro, history, and vintage stories in English, Turkish, and Brazilian Portuguese.",
+  alternates: {
+    canonical: "/"
+  }
+};
 
 type Props = {
   searchParams?: Promise<{ archive?: string; page?: string }>;
@@ -40,6 +49,10 @@ export default async function HomePage({ searchParams }: Props) {
             description: "Retro, history and vintage stories in English, Turkish and Brazilian Portuguese.",
             path: archive ? `/?archive=${archive}` : "/"
           }),
+          itemListJsonLd(pagination.items.map((post) => ({
+            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            href: `/${post.slug}`
+          }))),
           ...(breadcrumbs.length ? [breadcrumbJsonLd(breadcrumbs)] : [])
         ]}
       />
@@ -71,7 +84,7 @@ export default async function HomePage({ searchParams }: Props) {
         <h2>{pageTitle}</h2>
         <p>Each article can be read in blocks of English, Turkish, and Brazilian Portuguese. | Her yazı İngilizce, Türkçe ve Brezilya Portekizcesi bloklarıyla okunabilir. | Cada artigo pode ser lido em blocos de inglês, turco e português brasileiro.</p>
       </section>
-      <PostGrid posts={pagination.items} />
+      <PostGrid posts={pagination.items} emptyMessage="No published posts are available yet. | Henüz yayında yazı yok. | Ainda não há postagens publicadas." />
       <Pagination basePath="/" currentPage={pagination.page} params={{ archive }} totalPages={pagination.totalPages} />
     </>
   );

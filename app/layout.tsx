@@ -17,9 +17,20 @@ export const metadata: Metadata = {
     template: "%s | Eski Pano"
   },
   description: "Retro, history and vintage stories in English, Turkish and Brazilian Portuguese.",
+  robots: {
+    index: true,
+    follow: true
+  },
   openGraph: {
     type: "website",
     siteName: "Eski Pano",
+    title: "Eski Pano",
+    url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://eskipano.com",
+    description: "Retro, History & Vintage Stories.",
+    images: [{ url: siteOgImage, alt: "Eski Pano" }]
+  },
+  twitter: {
+    card: "summary_large_image",
     title: "Eski Pano",
     description: "Retro, History & Vintage Stories.",
     images: [{ url: siteOgImage, alt: "Eski Pano" }]

@@ -9,7 +9,9 @@ export function getPageModuleMetadata(page: Page): Metadata {
   return {
     title,
     description,
-    alternates: page.canonicalUrl ? { canonical: page.canonicalUrl } : undefined,
+    alternates: {
+      canonical: page.canonicalUrl || `/${page.slug}`
+    },
     robots: page.noIndex ? { index: false, follow: false } : undefined
   };
 }

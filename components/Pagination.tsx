@@ -16,17 +16,21 @@ export function Pagination({ basePath, currentPage, totalPages, params = {} }: P
 
   return (
     <nav className="pagination" aria-label="Pagination">
-      <Link aria-disabled={currentPage === 1} className={currentPage === 1 ? "disabled" : ""} href={pageHref(basePath, currentPage - 1, params)}>
-        Previous
-      </Link>
+      {currentPage === 1 ? (
+        <span aria-disabled="true" className="disabled">Previous</span>
+      ) : (
+        <Link aria-label="Previous page" href={pageHref(basePath, currentPage - 1, params)}>Previous</Link>
+      )}
       {pages.map((page) => (
-        <Link aria-current={page === currentPage ? "page" : undefined} href={pageHref(basePath, page, params)} key={page}>
+        <Link aria-current={page === currentPage ? "page" : undefined} aria-label={`Page ${page}`} href={pageHref(basePath, page, params)} key={page}>
           {page}
         </Link>
       ))}
-      <Link aria-disabled={currentPage === totalPages} className={currentPage === totalPages ? "disabled" : ""} href={pageHref(basePath, currentPage + 1, params)}>
-        Next
-      </Link>
+      {currentPage === totalPages ? (
+        <span aria-disabled="true" className="disabled">Next</span>
+      ) : (
+        <Link aria-label="Next page" href={pageHref(basePath, currentPage + 1, params)}>Next</Link>
+      )}
     </nav>
   );
 }

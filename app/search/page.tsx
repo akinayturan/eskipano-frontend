@@ -4,13 +4,20 @@ import { Pagination } from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { getPosts, plainText, primaryTitle } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
-import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Search | Arama | Busca",
-  description: "Search Eski Pano posts."
+  description: "Search Eski Pano posts.",
+  robots: {
+    index: false,
+    follow: true
+  },
+  alternates: {
+    canonical: "/search"
+  }
 };
 
 type Props = {
@@ -46,7 +53,16 @@ export default async function SearchPage({ searchParams }: Props) {
 
   return (
     <>
-      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, description: "Search Eski Pano posts.", path: q ? `/search?q=${encodeURIComponent(q)}` : "/search" })]} />
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(breadcrumbs),
+          collectionPageJsonLd({ title, description: "Search Eski Pano posts.", path: q ? `/search?q=${encodeURIComponent(q)}` : "/search" }),
+          itemListJsonLd(pagination.items.map((post) => ({
+            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            href: `/${post.slug}`
+          })))
+        ]}
+      />
       <Breadcrumbs items={breadcrumbs} />
       <section className="section-heading">
         <h1>{title}</h1>
@@ -56,7 +72,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <input aria-label="Search" defaultValue={q} name="q" placeholder="Search posts" type="search" />
         <button type="submit">Search</button>
       </form>
-      <PostGrid posts={pagination.items} />
+      <PostGrid posts={pagination.items} emptyMessage={query ? "No matching posts found. | Eşleşen yazı bulunamadı. | Nenhuma postagem correspondente encontrada." : "Start with a search term. | Bir arama kelimesiyle başlayın. | Comece com um termo de busca."} />
       <Pagination basePath="/search" currentPage={pagination.page} params={{ q }} totalPages={pagination.totalPages} />
     </>
   );

@@ -153,6 +153,19 @@ export function blogPostingJsonLd({
   };
 }
 
+export function itemListJsonLd(items: Array<{ name: string; href: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: absoluteUrl(item.href)
+    }))
+  };
+}
+
 export function SchemaGroup({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }

@@ -2,7 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { contentParts, mediaUrl, plainText, primaryTitle, titleParts, type Post } from "@/lib/api";
 
-export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: boolean }) {
+export function PostGrid({ posts, compact = false, emptyMessage = "No posts found. | Yazı bulunamadı. | Nenhuma postagem encontrada." }: { posts: Post[]; compact?: boolean; emptyMessage?: string }) {
+  if (!posts.length) {
+    return <p className="empty-state">{emptyMessage}</p>;
+  }
+
   return (
     <section className={compact ? "grid grid-compact" : "grid"} aria-label="Yazılar">
       {posts.map((post) => (
@@ -13,7 +17,7 @@ export function PostGrid({ posts, compact = false }: { posts: Post[]; compact?: 
               alt={post.featuredImage.altText ?? primaryTitle(post)}
               width={720}
               height={540}
-              unoptimized
+              sizes={compact ? "(max-width: 820px) calc(100vw - 32px), 50vw" : "(max-width: 820px) calc(100vw - 32px), 33vw"}
             />
           ) : null}
           <div className="post-card-body">
@@ -40,7 +44,7 @@ function PostSummary({ compact, post }: { compact: boolean; post: Post }) {
 function MultilingualTitles({ post }: { post: Post }) {
   const titles = titleParts(post);
 
-  if (!titles.en && !titles.pt) {
+  if (!titles.tr && !titles.pt) {
     return null;
   }
 

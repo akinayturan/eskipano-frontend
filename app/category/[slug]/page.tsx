@@ -6,7 +6,7 @@ import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
-import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: category ? categoryName(category) : "Category",
-    description: category?.description ?? undefined
+    description: category?.description ?? undefined,
+    alternates: {
+      canonical: `/category/${slug}`
+    },
+    openGraph: {
+      title: category ? categoryName(category) : "Category",
+      description: category?.description ?? undefined,
+      type: "website",
+      url: `/category/${slug}`
+    }
   };
 }
 
@@ -44,7 +53,16 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, description: category?.description, path: `/category/${slug}` })]} />
+      <JsonLd
+        data={[
+          breadcrumbJsonLd(breadcrumbs),
+          collectionPageJsonLd({ title, description: category?.description, path: `/category/${slug}` }),
+          itemListJsonLd(pagination.items.map((post) => ({
+            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            href: `/${post.slug}`
+          })))
+        ]}
+      />
       <Breadcrumbs items={breadcrumbs} />
       <section className="section-heading">
         <h1>{title}</h1>
@@ -55,7 +73,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           <Link className="pill" href="/">
             All posts | Tüm yazılar
           </Link>
-          <PostGrid posts={pagination.items} compact />
+          <PostGrid posts={pagination.items} compact emptyMessage="No posts in this category yet. | Bu kategoride henüz yazı yok. | Ainda não há postagens nesta categoria." />
           <Pagination basePath={`/category/${slug}`} currentPage={pagination.page} totalPages={pagination.totalPages} />
         </div>
         <SiteSidebar posts={posts} categories={categories} archivePosts={archivePosts} />

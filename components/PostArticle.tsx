@@ -15,11 +15,21 @@ export function buildPostMetadata(post: Post): Metadata {
   return {
     title,
     description,
+    alternates: {
+      canonical: `/${post.slug}`
+    },
     openGraph: {
       title,
       description,
+      url: `/${post.slug}`,
       type: "article",
       publishedTime: post.publishedAt ?? undefined,
+      images: image ? [{ url: image, alt: post.featuredImage?.altText ?? primaryTitle(post) }] : undefined
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
       images: image ? [{ url: image, alt: post.featuredImage?.altText ?? primaryTitle(post) }] : undefined
     }
   };
@@ -70,8 +80,8 @@ export function PostArticle({ post, posts, categories, archivePosts }: { post: P
             alt={post.featuredImage.altText ?? primaryTitle(post)}
             width={1200}
             height={750}
+            sizes="(max-width: 980px) calc(100vw - 32px), 860px"
             priority
-            unoptimized
           />
         ) : null}
         {post.publishedAt ? <p className="article-meta">{formatPostedDate(post.publishedAt)}</p> : null}
