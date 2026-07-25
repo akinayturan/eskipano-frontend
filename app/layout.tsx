@@ -38,6 +38,11 @@ export const metadata: Metadata = {
   icons: {
     icon: siteLogo,
     apple: siteLogo
+  },
+  alternates: {
+    types: {
+      "application/rss+xml": "/rss.xml"
+    }
   }
 };
 
