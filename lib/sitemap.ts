@@ -1,4 +1,4 @@
-import { type Page, type Post } from "@/lib/api";
+import { type Category, type Page, type Post, type Tag } from "@/lib/api";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
 
 export const SITEMAP_CHUNK_SIZE = 500;
@@ -46,6 +46,24 @@ export function postEntries(posts: Post[]): SitemapEntry[] {
     lastModified: post.publishedAt,
     changeFrequency: "weekly",
     priority: 0.8
+  }));
+}
+
+export function categoryEntries(categories: Category[]): SitemapEntry[] {
+  return categories.map((category) => ({
+    url: absoluteUrl(`/category/${category.slug}`),
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.6
+  }));
+}
+
+export function tagEntries(tags: Tag[]): SitemapEntry[] {
+  return tags.map((tag) => ({
+    url: absoluteUrl(`/tag/${tag.slug}`),
+    lastModified: new Date(),
+    changeFrequency: "weekly",
+    priority: 0.5
   }));
 }
 

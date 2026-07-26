@@ -15,6 +15,7 @@ export type Tag = {
   id: number;
   name: string;
   slug: string;
+  description?: string | null;
 };
 
 export type Post = {
@@ -157,6 +158,10 @@ export function getPage(slug: string) {
 
 export function getCategories() {
   return fetchJson<Category[]>("/taxonomy/categories");
+}
+
+export function getTags() {
+  return fetchJson<Tag[]>("/taxonomy/tags");
 }
 
 export function mediaUrl(url: string) {

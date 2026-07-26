@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
           destination: "/seo/sitemap/page/:page"
         },
         {
+          source: "/sitemap-category-:page.xml",
+          destination: "/seo/sitemap/category/:page"
+        },
+        {
+          source: "/sitemap-tag-:page.xml",
+          destination: "/seo/sitemap/tag/:page"
+        },
+        {
           source: "/sitemap-post-:page.xml",
           destination: "/seo/sitemap/post/:page"
         }

@@ -183,7 +183,7 @@ function ArticleTags({ tags }: { tags: Post["tags"] }) {
       <h2 id="article-tags-title">Tags | Etiketler | Tags</h2>
       <div className="tag-list">
         {tags.map((tag) => (
-          <Link href={`/search?q=${encodeURIComponent(tag.name)}`} key={tag.id}>
+          <Link href={`/tag/${tag.slug}`} key={tag.id}>
             {tag.name}
           </Link>
         ))}

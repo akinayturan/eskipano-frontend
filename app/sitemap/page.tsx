@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { getPage, getPages, getPosts, primaryTitle, titleParts } from "@/lib/api";
+import { categoryName, getCategories, getPage, getPages, getPosts, getTags, primaryTitle, titleParts } from "@/lib/api";
 import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 };
 
 export default async function SitemapPage() {
-  const [page, pages, posts] = await Promise.all([
+  const [page, pages, categories, tags, posts] = await Promise.all([
     getPage("sitemap").catch(() => null),
     getPages().catch(() => []),
+    getCategories().catch(() => []),
+    getTags().catch(() => []),
     getPosts({ take: 200 }).catch(() => [])
   ]);
   const titles = page ? titleParts(page) : null;
@@ -43,6 +45,26 @@ export default async function SitemapPage() {
             {pages.map((item) => (
               <Link href={`/${item.slug}`} key={item.id}>
                 {primaryTitle(item)}
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2>Categories | Kategoriler | Categorias</h2>
+          <div className="sidebar-link-list sidebar-compact-list">
+            {categories.map((item) => (
+              <Link href={`/category/${item.slug}`} key={item.id}>
+                {categoryName(item)}
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section>
+          <h2>Tags | Etiketler | Tags</h2>
+          <div className="sidebar-link-list sidebar-compact-list">
+            {tags.map((item) => (
+              <Link href={`/tag/${item.slug}`} key={item.id}>
+                {item.name}
               </Link>
             ))}
           </div>
