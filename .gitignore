@@ -7,5 +7,6 @@ dist/
 .env.*.local
 *.log
 .idea
+.DS_Store
 bun.lock
 package-lock.json
