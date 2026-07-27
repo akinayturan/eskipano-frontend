@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Pagination } from "@/components/Pagination";
+import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { getPosts, plainText, primaryTitle } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
@@ -73,7 +73,7 @@ export default async function SearchPage({ searchParams }: Props) {
         <button type="submit">Search</button>
       </form>
       <PostGrid posts={pagination.items} emptyMessage={query ? "No matching posts found. | Eşleşen yazı bulunamadı. | Nenhuma postagem correspondente encontrada." : "Start with a search term. | Bir arama kelimesiyle başlayın. | Comece com um termo de busca."} />
-      <Pagination basePath="/search" currentPage={pagination.page} params={{ q }} totalPages={pagination.totalPages} />
+      <Pagination data={pagination} pathname="/search" searchParams={{ q }} />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Pagination } from "@/components/Pagination";
+import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { getCategories, getPostArchives, getPosts, getRecentPosts, getTags } from "@/lib/api";
@@ -77,7 +77,7 @@ export default async function TagPage({ params, searchParams }: Props) {
             All posts | Tüm yazılar
           </Link>
           <PostGrid posts={pagination.items} compact emptyMessage="No posts for this tag yet. | Bu etikette henüz yazı yok. | Ainda não há postagens com esta tag." />
-          <Pagination basePath={`/tag/${slug}`} currentPage={pagination.page} totalPages={pagination.totalPages} />
+          <Pagination data={pagination} pathname={`/tag/${slug}`} />
         </div>
         <SiteSidebar posts={recentPosts} categories={categories} archives={archives} />
       </div>

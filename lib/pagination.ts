@@ -12,7 +12,10 @@ export function paginateItems<T>(items: T[], currentPage: number, pageSize = DEF
 
   return {
     page,
+    pageCount: totalPages,
     totalPages,
+    itemCount: items.length,
+    itemPerPage: pageSize,
     items: items.slice(start, start + pageSize)
   };
 }

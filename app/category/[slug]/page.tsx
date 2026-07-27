@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Pagination } from "@/components/Pagination";
+import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { categoryName, getCategories, getPostArchives, getPosts, getRecentPosts } from "@/lib/api";
@@ -75,7 +75,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             All posts | Tüm yazılar
           </Link>
           <PostGrid posts={pagination.items} compact emptyMessage="No posts in this category yet. | Bu kategoride henüz yazı yok. | Ainda não há postagens nesta categoria." />
-          <Pagination basePath={`/category/${slug}`} currentPage={pagination.page} totalPages={pagination.totalPages} />
+          <Pagination data={pagination} pathname={`/category/${slug}`} />
         </div>
         <SiteSidebar posts={recentPosts} categories={categories} archives={archives} />
       </div>

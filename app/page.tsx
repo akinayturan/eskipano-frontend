@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Pagination } from "@/components/Pagination";
+import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
@@ -85,7 +85,7 @@ export default async function HomePage({ searchParams }: Props) {
         <p>Each article can be read in blocks of English, Turkish, and Brazilian Portuguese. | Her yazı İngilizce, Türkçe ve Brezilya Portekizcesi bloklarıyla okunabilir. | Cada artigo pode ser lido em blocos de inglês, turco e português brasileiro.</p>
       </section>
       <PostGrid posts={pagination.items} emptyMessage="No published posts are available yet. | Henüz yayında yazı yok. | Ainda não há postagens publicadas." />
-      <Pagination basePath="/" currentPage={pagination.page} params={{ archive }} totalPages={pagination.totalPages} />
+      <Pagination data={pagination} pathname="/" searchParams={{ archive }} />
     </>
   );
 }
