@@ -21,6 +21,9 @@ export const metadata: Metadata = {
     index: true,
     follow: true
   },
+  verification: {
+    yandex: "9030296350423655"
+  },
   openGraph: {
     type: "website",
     siteName: "Eski Pano",
