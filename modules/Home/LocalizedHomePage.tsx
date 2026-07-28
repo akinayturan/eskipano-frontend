@@ -8,7 +8,7 @@ import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 export async function LocalizedHomePage({ locale, archive, page }: { locale: Exclude<Locale, "en">; archive?: string; page?: string }) {
-  const [posts, categories] = await Promise.all([getPosts().catch(() => []), getCategories().catch(() => [])]);
+  const [posts, categories] = await Promise.all([getPosts({includeContent: true}).catch(() => []), getCategories().catch(() => [])]);
   const visible = archive ? posts.filter((post) => post.publishedAt?.startsWith(archive)) : posts;
   const pagination = paginateItems(visible, pageFromParam(page));
   const title = archive ? archiveLabel(archive, locale) : locale === "tr" ? "Yeni Seçkiler" : "Novas Seleções";

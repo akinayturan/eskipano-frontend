@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { Layout } from "@/layout/Layout";
 import { JsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { localeTag, type Locale } from "@/lib/locale";
 import "./globals.css";
 
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
@@ -49,9 +51,12 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const localeHeader = (await headers()).get("x-site-locale");
+  const locale: Locale = localeHeader === "tr" || localeHeader === "pt" ? localeHeader : "en";
+
   return (
-    <html lang="en">
+    <html lang={localeTag(locale)}>
       <head>
         <script
           dangerouslySetInnerHTML={{
