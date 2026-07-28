@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body>
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
-        <Layout logoSrc={siteLogo}>{children}</Layout>
+        <Layout logoSrc={siteLogo} locale={locale}>{children}</Layout>
         {googleAnalyticsId ? <GoogleAnalytics gaId={googleAnalyticsId} /> : null}
       </body>
     </html>

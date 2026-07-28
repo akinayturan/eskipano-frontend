@@ -59,9 +59,9 @@ export function SiteSidebar({ posts, categories, archives = [], locale = "en" }:
 
         <section className="sidebar-widget">
             <div className="sidebar-link-list sidebar-compact-list">
-                <Link href={localizedPath(locale, "/privacy-policy")}>Privacy Policy</Link>
-                <Link href={localizedPath(locale, "/about-us")}>About Us</Link>
-                <Link href={localizedPath(locale, "/contact")}>Contact</Link>
+                <Link href={localizedPath(locale, "/privacy-policy")}>{text(locale, "privacyPolicy")}</Link>
+                <Link href={localizedPath(locale, "/about-us")}>{text(locale, "aboutUs")}</Link>
+                <Link href={localizedPath(locale, "/contact")}>{text(locale, "contact")}</Link>
                 <Link href={localizedPath(locale, "/sitemap")}>{text(locale, "sitemap")}</Link>
             </div>
         </section>
