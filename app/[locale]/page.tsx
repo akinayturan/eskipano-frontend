@@ -7,11 +7,11 @@ import { getAdjacentPosts, getCategories, getPage, getPost, getPostArchives, get
 export const dynamic = "force-dynamic";
 
 type Props = {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale: slug } = await params;
   const page = await getPage(slug).catch(() => null);
 
   if (page) {
@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SlugPage({ params }: Props) {
-  const { slug } = await params;
+  const { locale: slug } = await params;
   const page = await getPage(slug).catch(() => null);
 
   if (page) {
