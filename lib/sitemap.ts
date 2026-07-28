@@ -2,7 +2,8 @@ import { type Category, type Page, type Post, type Tag } from "@/lib/api";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
 import { locales, localizedPath } from "@/lib/locale";
 
-export const SITEMAP_CHUNK_SIZE = 500;
+// Every source record produces EN, TR and PT URLs. Keep each URL set below 500 entries.
+export const SITEMAP_CHUNK_SIZE = 166;
 
 export type SitemapEntry = {
   url: string;

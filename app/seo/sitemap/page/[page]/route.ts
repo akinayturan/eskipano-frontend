@@ -10,5 +10,5 @@ type Props = {
 export async function GET(_request: Request, { params }: Props) {
   const { page } = await params;
   const pages = await getPages().catch(() => []);
-  return urlSetXml(chunkItems(pageEntries(pages), Number(page)));
+  return urlSetXml(pageEntries(chunkItems(pages, Number(page))));
 }
