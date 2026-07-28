@@ -61,7 +61,7 @@ export default async function HomePage({ searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
       <section className="masthead" aria-labelledby="home-title">
         <div className="masthead-copy">
-          <div className="site-lines"><span>Retro, History & Vintage Stories</span></div>
+          <div className="site-lines"><span>🇬🇧Retro, History & Vintage Stories</span></div>
           <p className="tagline">Exploring the beauty of the past</p>
         </div>
       </section>
