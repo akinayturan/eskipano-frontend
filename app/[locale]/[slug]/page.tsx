@@ -4,6 +4,7 @@ import { getPageModuleMetadata, PageModule } from "@/modules/Page/PageModule";
 import { getPostModuleMetadata, PostModule } from "@/modules/Post/PostModule";
 import { getAdjacentPosts, getCategories, getPage, getPost, getPostArchives, getRecentPosts } from "@/lib/api";
 import { isLocale } from "@/lib/locale";
+import { SitemapPage } from "@/components/SitemapPage";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,10 @@ export default async function LocalizedSlugPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) {
     notFound();
+  }
+
+  if (slug === "sitemap") {
+    return <SitemapPage locale={locale} />;
   }
 
   const page = await getPage(slug).catch(() => null);
