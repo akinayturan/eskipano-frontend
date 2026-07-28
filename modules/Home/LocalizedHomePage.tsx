@@ -25,7 +25,7 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Exc
     {categories.length ? <nav className="category-strip" aria-label={text(locale, "categories")}>{categories.map((category) => <Link className="pill" href={localizedPath(locale, `/category/${category.slug}`)} key={category.id}>{localizedCategoryName(category, locale)}</Link>)}</nav> : null}
     <section className="section-heading"><h1>{title}</h1></section>
     <PostGrid posts={pagination.items} locale={locale} />
-    <Pagination data={pagination} pathname={localizedPath(locale)} searchParams={{ archive }} />
+    <Pagination data={pagination} locale={locale} pathname={localizedPath(locale)} searchParams={{ archive }} />
   </>;
 }
 

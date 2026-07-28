@@ -12,18 +12,18 @@ const languageTags: Record<Locale, string> = {
 
 const labels: Record<Locale, Record<string, string>> = {
   en: {
-    home: "Home", categories: "Categories", tags: "Tags", search: "Search", allPosts: "All posts",
-    recentPosts: "Recent posts", archives: "Archives", previous: "Previous", next: "Next", sitemap: "Sitemap",
+    home: "Home", categories: "Categories", tags: "Tags", search: "Search", allPosts: "All posts", posts: "posts",
+    recentPosts: "Recent posts", archives: "Archives", first: "First", previous: "Previous", next: "Next", last: "Last", pagination: "Pagination", sitemap: "Sitemap",
     language: "English", noPosts: "No posts found.", searchPlaceholder: "Search posts"
   },
   tr: {
-    home: "Ana Sayfa", categories: "Kategoriler", tags: "Etiketler", search: "Arama", allPosts: "Tüm yazılar",
-    recentPosts: "Son Yazılar", archives: "Arşivler", previous: "Önceki", next: "Sonraki", sitemap: "Site Haritası",
+    home: "Ana Sayfa", categories: "Kategoriler", tags: "Etiketler", search: "Arama", allPosts: "Tüm yazılar", posts: "yazı",
+    recentPosts: "Son Yazılar", archives: "Arşivler", first: "İlk", previous: "Önceki", next: "Sonraki", last: "Son", pagination: "Sayfalama", sitemap: "Site Haritası",
     language: "Türkçe", noPosts: "Yazı bulunamadı.", searchPlaceholder: "Yazılarda ara"
   },
   pt: {
-    home: "Início", categories: "Categorias", tags: "Tags", search: "Buscar", allPosts: "Todas as postagens",
-    recentPosts: "Postagens recentes", archives: "Arquivos", previous: "Anterior", next: "Próximo", sitemap: "Mapa do site",
+    home: "Início", categories: "Categorias", tags: "Tags", search: "Buscar", allPosts: "Todas as postagens", posts: "postagens",
+    recentPosts: "Postagens recentes", archives: "Arquivos", first: "Primeira", previous: "Anterior", next: "Próximo", last: "Última", pagination: "Paginação", sitemap: "Mapa do site",
     language: "Português (Brasil)", noPosts: "Nenhuma postagem encontrada.", searchPlaceholder: "Pesquisar postagens"
   }
 };

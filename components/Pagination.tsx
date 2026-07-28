@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { text, type Locale } from "@/lib/locale";
 
 type PaginationSource = {
   page?: number;
@@ -25,6 +26,7 @@ type Props = {
   pathname: string;
   searchParams?: Record<string, string | string[] | undefined>;
   siblingCount?: number;
+  locale?: Locale;
 };
 
 export function getPaginationMeta({ data, page, itemPerPage, total, totalPages }: Omit<Props, "pathname" | "searchParams" | "siblingCount">) {
@@ -81,17 +83,17 @@ export default function Pagination(props: Props) {
   const isLast = currentPage === totalPages;
 
   return (
-    <nav className="pagination-nav" aria-label="Pagination">
-      <span className="pagination-summary">{totalItems} posts</span>
+    <nav className="pagination-nav" aria-label={text(props.locale ?? "en", "pagination")}>
+      <span className="pagination-summary">{totalItems} {text(props.locale ?? "en", "posts")}</span>
       <ul>
         <li>
           <Link aria-disabled={isFirst} className={isFirst ? "disabled" : ""} href={pageHref(props.pathname, props.searchParams, 1)}>
-            First
+            {text(props.locale ?? "en", "first")}
           </Link>
         </li>
         <li>
           <Link aria-disabled={isFirst} className={isFirst ? "disabled" : ""} href={pageHref(props.pathname, props.searchParams, Math.max(1, currentPage - 1))}>
-            Prev
+            {text(props.locale ?? "en", "previous")}
           </Link>
         </li>
         {pages[0] > 1 ? <li><span aria-hidden="true">...</span></li> : null}
@@ -105,12 +107,12 @@ export default function Pagination(props: Props) {
         {pages[pages.length - 1] < totalPages ? <li><span aria-hidden="true">...</span></li> : null}
         <li>
           <Link aria-disabled={isLast} className={isLast ? "disabled" : ""} href={pageHref(props.pathname, props.searchParams, Math.min(totalPages, currentPage + 1))}>
-            Next
+            {text(props.locale ?? "en", "next")}
           </Link>
         </li>
         <li>
           <Link aria-disabled={isLast} className={isLast ? "disabled" : ""} href={pageHref(props.pathname, props.searchParams, totalPages)}>
-            End
+            {text(props.locale ?? "en", "last")}
           </Link>
         </li>
       </ul>

@@ -19,6 +19,8 @@ export function PostGrid({ posts, compact = false, emptyMessage, locale = "en" }
               width={720}
               height={540}
               sizes={compact ? "(max-width: 820px) calc(100vw - 32px), 50vw" : "(max-width: 820px) calc(100vw - 32px), 33vw"}
+              quality={78}
+              loading="lazy"
             />
           ) : null}
           <div className="post-card-body">

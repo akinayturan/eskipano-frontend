@@ -75,6 +75,7 @@ export function PostArticle({ post, posts, categories, adjacent, archives, local
             width={1200}
             height={750}
             sizes="(max-width: 980px) calc(100vw - 32px), 860px"
+            quality={82}
             priority
           />
         ) : null}
