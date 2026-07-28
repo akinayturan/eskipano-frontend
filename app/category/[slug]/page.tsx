@@ -23,11 +23,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: category ? categoryName(category) : "Category",
-    description: category?.description ?? undefined,
+    description: category?.contentEn ?? undefined,
     alternates: languageAlternates(`/category/${slug}`),
     openGraph: {
       title: category ? categoryName(category) : "Category",
-      description: category?.description ?? undefined,
+      description: category?.contentEn ?? undefined,
       type: "website",
       url: `/category/${slug}`
     }
@@ -56,7 +56,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <JsonLd
         data={[
           breadcrumbJsonLd(breadcrumbs),
-          collectionPageJsonLd({ title, description: category?.description, path: `/category/${slug}` }),
+          collectionPageJsonLd({ title, description: category?.contentEn, path: `/category/${slug}` }),
           itemListJsonLd(pagination.items.map((post) => ({
             name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
@@ -66,7 +66,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
       <section className="section-heading">
         <h1>{title}</h1>
-        {category?.description ? <p>{category.description}</p> : null}
+        {category?.contentEn ? <p>{category.contentEn}</p> : null}
       </section>
       <div className="content-with-sidebar">
         <div>

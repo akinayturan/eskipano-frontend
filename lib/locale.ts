@@ -61,9 +61,21 @@ export function localizedSubtitle(post: Post, locale: Locale) {
 }
 
 export function localizedCategoryName(category: Category, locale: Locale) {
-  const parts = category.name.split("/").map((part) => part.trim()).filter(Boolean);
-  const index: Record<Locale, number> = { tr: 0, en: 1, pt: 2 };
-  return parts[index[locale]] || parts[index.en] || category.name;
+  const titles: Record<Locale, string> = {
+    en: category.titleEn?.trim() || "",
+    tr: category.titleTr?.trim() || "",
+    pt: category.titlePt?.trim() || ""
+  };
+  return titles[locale] || titles.en || titles.tr || titles.pt || category.slug;
+}
+
+export function localizedCategoryContent(category: Category, locale: Locale) {
+  const contents: Record<Locale, string> = {
+    en: category.contentEn?.trim() || "",
+    tr: category.contentTr?.trim() || "",
+    pt: category.contentPt?.trim() || ""
+  };
+  return contents[locale] || contents.en || contents.tr || contents.pt;
 }
 
 export function languageAlternates(path: string, locale: Locale = "en"): NonNullable<Metadata["alternates"]> {

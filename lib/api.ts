@@ -6,9 +6,13 @@ export type MediaFile = {
 
 export type Category = {
   id: number;
-  name: string;
+  titleTr?: string | null;
+  titleEn?: string | null;
+  titlePt?: string | null;
   slug: string;
-  description?: string | null;
+  contentTr?: string | null;
+  contentEn?: string | null;
+  contentPt?: string | null;
 };
 
 export type Tag = {
@@ -53,7 +57,6 @@ export type PostArchive = {
 
 export type Page = {
   id: number;
-  title: string;
   titleTr?: string | null;
   titleEn?: string | null;
   titlePt?: string | null;
@@ -172,17 +175,15 @@ export function mediaUrl(url: string) {
   return url;
 }
 
-type TitleSource = Pick<Post | Page, "titleTr" | "titleEn" | "titlePt"> & { title?: string | null };
+type TitleSource = Pick<Post | Page, "titleTr" | "titleEn" | "titlePt">;
 type ContentSource = Pick<Post | Page, "contentTr" | "contentEn" | "contentPt">;
 type SubtitleSource = Pick<Post, "subtitleTr" | "subtitleEn" | "subtitlePt">;
 
 export function titleParts(entry: TitleSource) {
-  const fallback = entry.title?.split("|").map((part) => part.trim()).filter(Boolean) ?? [];
-
   return {
-    tr: titleCase(entry.titleTr?.trim() || fallback[0] || "", "tr"),
-    en: titleCase(entry.titleEn?.trim() || fallback[1] || "", "en"),
-    pt: titleCase(entry.titlePt?.trim() || fallback[2] || "", "pt")
+    tr: titleCase(entry.titleTr?.trim() || "", "tr"),
+    en: titleCase(entry.titleEn?.trim() || "", "en"),
+    pt: titleCase(entry.titlePt?.trim() || "", "pt")
   };
 }
 
@@ -192,13 +193,7 @@ export function primaryTitle(entry: TitleSource) {
 }
 
 export function categoryName(category: Category) {
-  const parts = category.name.split("/").map((part) => part.trim()).filter(Boolean);
-  if (parts.length < 3) {
-    return category.name;
-  }
-
-  const [tr, en, pt] = parts;
-  return [en, tr, pt].filter(Boolean).join(" / ");
+  return category.titleEn || category.titleTr || category.titlePt || category.slug;
 }
 
 export function contentParts(entry: ContentSource) {
