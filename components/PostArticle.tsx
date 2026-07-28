@@ -3,25 +3,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { categoryName, contentParts, mediaUrl, plainText, primaryTitle, subtitleParts, titleParts, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
+import { contentParts, mediaUrl, plainText, primaryTitle, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
+import { languageAlternates, localizedCategoryName, localizedContent, localizedPath, localizedSubtitle, localizedTitle, text, type Locale } from "@/lib/locale";
 import { blogPostingJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
-export function buildPostMetadata(post: Post): Metadata {
-  const title = post.seoTitle || primaryTitle(post);
-  const content = contentParts(post);
-  const description = post.seoDescription || (content.en ? plainText(content.en, 155) : content.tr ? plainText(content.tr, 155) : undefined);
+export function buildPostMetadata(post: Post, locale: Locale = "en"): Metadata {
+  const title = locale === "en" && post.seoTitle ? post.seoTitle : localizedTitle(post, locale);
+  const content = localizedContent(post, locale);
+  const description = locale === "en" && post.seoDescription ? post.seoDescription : plainText(content, 155);
   const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : undefined;
+  const path = localizedPath(locale, `/${post.slug}`);
 
   return {
     title,
     description,
-    alternates: {
-      canonical: `/${post.slug}`
-    },
+    alternates: languageAlternates(`/${post.slug}`, locale),
     openGraph: {
       title,
       description,
-      url: `/${post.slug}`,
+      url: path,
       type: "article",
       publishedTime: post.publishedAt ?? undefined,
       images: image ? [{ url: image, alt: post.featuredImage?.altText ?? primaryTitle(post) }] : undefined
@@ -35,18 +35,17 @@ export function buildPostMetadata(post: Post): Metadata {
   };
 }
 
-export function PostArticle({ post, posts, categories, adjacent, archives }: { post: Post; posts: Post[]; categories: Category[]; adjacent?: AdjacentPosts | null; archives?: PostArchive[] }) {
-  const titles = titleParts(post);
-  const contents = contentParts(post);
-  const subtitles = subtitleParts(post);
-  const title = primaryTitle(post);
+export function PostArticle({ post, posts, categories, adjacent, archives, locale = "en" }: { post: Post; posts: Post[]; categories: Category[]; adjacent?: AdjacentPosts | null; archives?: PostArchive[]; locale?: Locale }) {
+  const content = localizedContent(post, locale);
+  const subtitle = localizedSubtitle(post, locale);
+  const title = localizedTitle(post, locale);
   const category = post.categories[0];
   const breadcrumbs = [
-    { name: "Home", href: "/" },
-    ...(category ? [{ name: categoryName(category), href: `/category/${category.slug}` }] : []),
-    { name: title, href: `/${post.slug}` }
+    { name: text(locale, "home"), href: localizedPath(locale) },
+    ...(category ? [{ name: localizedCategoryName(category, locale), href: localizedPath(locale, `/category/${category.slug}`) }] : []),
+    { name: title, href: localizedPath(locale, `/${post.slug}`) }
   ];
-  const description = post.seoDescription || plainText(contents.en || contents.tr || contents.pt || "", 180);
+  const description = locale === "en" && post.seoDescription ? post.seoDescription : plainText(content, 180);
   const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : null;
 
   return (
@@ -58,20 +57,16 @@ export function PostArticle({ post, posts, categories, adjacent, archives }: { p
             blogPostingJsonLd({
               title,
               description,
-              path: `/${post.slug}`,
+              path: localizedPath(locale, `/${post.slug}`),
               image,
               datePublished: post.publishedAt,
               keywords: post.tags.map((tag) => tag.name),
-              articleBody: plainText([contents.en, contents.tr, contents.pt].filter(Boolean).join(" "), 5000)
+              articleBody: plainText(content, 5000)
             })
           ]}
         />
         <Breadcrumbs items={breadcrumbs} />
         <h1>{title}</h1>
-        <div className="article-title-translations" aria-label="Diğer dillerde başlıklar">
-          {titles.tr ? <p>🇹🇷 | {titles.tr}</p> : null}
-          {titles.pt ? <p>🇵🇹 | {titles.pt}</p> : null}
-        </div>
         {post.featuredImage?.publicUrl ? (
           <Image
             className="article-cover"
@@ -84,11 +79,11 @@ export function PostArticle({ post, posts, categories, adjacent, archives }: { p
           />
         ) : null}
         {post.publishedAt ? <p className="article-meta">{formatPostedDate(post.publishedAt)}</p> : null}
-        <LanguageContent post={post} contents={contents} subtitles={subtitles} />
-        <ArticleTags tags={post.tags} />
-        <AdjacentPosts adjacent={adjacent} />
+        <LanguageContent content={content} subtitle={subtitle} locale={locale} />
+        <ArticleTags tags={post.tags} locale={locale} />
+        <AdjacentPosts adjacent={adjacent} locale={locale} />
       </article>
-      <SiteSidebar posts={posts} categories={categories} archives={archives} />
+      <SiteSidebar posts={posts} categories={categories} archives={archives} locale={locale} />
     </div>
   );
 }
@@ -111,39 +106,19 @@ function formatPostedDate(value: string) {
   return `${datePart} | ${timePart} UTC`;
 }
 
-function LanguageContent({
-  post,
-  contents,
-  subtitles
-}: {
-  post: Post;
-  contents: ReturnType<typeof contentParts>;
-  subtitles: ReturnType<typeof subtitleParts>;
-}) {
-  const sections = [
-    { key: "en", label: "🇬🇧", subtitle: subtitles.en, html: contents.en },
-    { key: "tr", label: "🇹🇷", subtitle: subtitles.tr, html: contents.tr },
-    { key: "pt", label: "🇵🇹", subtitle: subtitles.pt, html: contents.pt }
-  ].filter((section) => section.html);
+function LanguageContent({ content, subtitle, locale }: { content: string; subtitle: string; locale: Locale }) {
+  const flags: Record<Locale, string> = { en: "🇬🇧", tr: "🇹🇷", pt: "🇵🇹" };
   return (
     <div className="article-languages">
-      {sections.map((section) => (
-        <section className="language-section" id={section.key} key={section.key} lang={section.key === "pt" ? "pt-BR" : section.key}>
-          {section.subtitle ? (
-            <h2 className="language-heading">
-              <span>{section.label}</span> {section.subtitle}
-            </h2>
-          ) : (
-            <h2 className="language-heading language-heading-label-only">{section.label}</h2>
-          )}
-          <div className="article-content post-article-content" dangerouslySetInnerHTML={{ __html: normalizeArticleHeadings(section.html) }} />
-        </section>
-      ))}
+      <section className="language-section" lang={locale === "pt" ? "pt-BR" : locale}>
+        {subtitle ? <h2 className="language-heading"><span>{flags[locale]}</span> {subtitle}</h2> : null}
+        <div className="article-content post-article-content" dangerouslySetInnerHTML={{ __html: normalizeArticleHeadings(content) }} />
+      </section>
     </div>
   );
 }
 
-function AdjacentPosts({ adjacent }: { adjacent?: AdjacentPosts | null }) {
+function AdjacentPosts({ adjacent, locale }: { adjacent?: AdjacentPosts | null; locale: Locale }) {
   const previous = adjacent?.previous;
   const next = adjacent?.next;
 
@@ -152,19 +127,19 @@ function AdjacentPosts({ adjacent }: { adjacent?: AdjacentPosts | null }) {
   }
 
   return (
-    <nav className="adjacent-posts" aria-label="Önceki ve sonraki yazılar">
+    <nav className="adjacent-posts" aria-label={`${text(locale, "previous")} / ${text(locale, "next")}`}>
       {previous ? (
-        <Link className="adjacent-post adjacent-post-previous" href={`/${previous.slug}`}>
-          <span>Previous | Önceki | Anterior</span>
-          <strong>{primaryTitle(previous)}</strong>
+        <Link className="adjacent-post adjacent-post-previous" href={localizedPath(locale, `/${previous.slug}`)}>
+          <span>{text(locale, "previous")}</span>
+          <strong>{localizedTitle(previous, locale)}</strong>
         </Link>
       ) : (
         <span />
       )}
       {next ? (
-        <Link className="adjacent-post adjacent-post-next" href={`/${next.slug}`}>
-          <span>Next | Sonraki | Próximo</span>
-          <strong>{primaryTitle(next)}</strong>
+        <Link className="adjacent-post adjacent-post-next" href={localizedPath(locale, `/${next.slug}`)}>
+          <span>{text(locale, "next")}</span>
+          <strong>{localizedTitle(next, locale)}</strong>
         </Link>
       ) : (
         <span />
@@ -173,17 +148,17 @@ function AdjacentPosts({ adjacent }: { adjacent?: AdjacentPosts | null }) {
   );
 }
 
-function ArticleTags({ tags }: { tags: Post["tags"] }) {
+function ArticleTags({ tags, locale }: { tags: Post["tags"]; locale: Locale }) {
   if (!tags.length) {
     return null;
   }
 
   return (
     <section className="article-tags" aria-labelledby="article-tags-title">
-      <h2 id="article-tags-title">Tags | Etiketler | Tags</h2>
+      <h2 id="article-tags-title">{text(locale, "tags")}</h2>
       <div className="tag-list">
         {tags.map((tag) => (
-          <Link href={`/tag/${tag.slug}`} key={tag.id}>
+          <Link href={localizedPath(locale, `/tag/${tag.slug}`)} key={tag.id}>
             {tag.name}
           </Link>
         ))}

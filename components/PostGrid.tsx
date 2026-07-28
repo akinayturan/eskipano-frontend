@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { contentParts, mediaUrl, plainText, primaryTitle, titleParts, type Post } from "@/lib/api";
+import { mediaUrl, plainText, primaryTitle, type Post } from "@/lib/api";
+import { localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 
-export function PostGrid({ posts, compact = false, emptyMessage = "No posts found. | Yazı bulunamadı. | Nenhuma postagem encontrada." }: { posts: Post[]; compact?: boolean; emptyMessage?: string }) {
+export function PostGrid({ posts, compact = false, emptyMessage, locale = "en" }: { posts: Post[]; compact?: boolean; emptyMessage?: string; locale?: Locale }) {
   if (!posts.length) {
-    return <p className="empty-state">{emptyMessage}</p>;
+    return <p className="empty-state">{emptyMessage ?? text(locale, "noPosts")}</p>;
   }
 
   return (
@@ -21,12 +22,10 @@ export function PostGrid({ posts, compact = false, emptyMessage = "No posts foun
             />
           ) : null}
           <div className="post-card-body">
-            <p className="language-kicker">EN / TR / PT</p>
-            <Link href={`/${post.slug}`}>
-              <h2>{primaryTitle(post)}</h2>
+            <Link href={localizedPath(locale, `/${post.slug}`)}>
+              <h2>{localizedTitle(post, locale)}</h2>
             </Link>
-            <MultilingualTitles post={post} />
-            <PostSummary compact={compact} post={post} />
+            <PostSummary compact={compact} post={post} locale={locale} />
           </div>
         </article>
       ))}
@@ -34,24 +33,8 @@ export function PostGrid({ posts, compact = false, emptyMessage = "No posts foun
   );
 }
 
-function PostSummary({ compact, post }: { compact: boolean; post: Post }) {
-  const contents = contentParts(post);
-  const summary = post.seoDescription || contents.en || contents.tr || contents.pt;
+function PostSummary({ compact, post, locale }: { compact: boolean; post: Post; locale: Locale }) {
+  const summary = locale === "en" ? post.seoDescription || localizedContent(post, locale) : localizedContent(post, locale);
 
   return summary ? <p>{plainText(summary, compact ? 110 : 150)}</p> : null;
-}
-
-function MultilingualTitles({ post }: { post: Post }) {
-  const titles = titleParts(post);
-
-  if (!titles.tr && !titles.pt) {
-    return null;
-  }
-
-  return (
-    <div className="title-translations" aria-label="Diğer dillerde başlıklar">
-      {titles.tr ? <span>{titles.tr}</span> : null}
-      {titles.pt ? <span>{titles.pt}</span> : null}
-    </div>
-  );
 }

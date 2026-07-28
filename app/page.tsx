@@ -6,6 +6,7 @@ import { PostGrid } from "@/components/PostGrid";
 import { categoryName, getCategories, getPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
+import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   title: "Retro, History & Vintage Stories",
   description: "Eski Pano publishes retro, history, and vintage stories in English, Turkish, and Brazilian Portuguese.",
   alternates: {
-    canonical: "/"
+    canonical: "/",
+    languages: languageAlternates("/").languages
   }
 };
 
@@ -84,7 +86,7 @@ export default async function HomePage({ searchParams }: Props) {
         <h2>{pageTitle}</h2>
         <p>Each article can be read in blocks of English, Turkish, and Brazilian Portuguese. | Her yazı İngilizce, Türkçe ve Brezilya Portekizcesi bloklarıyla okunabilir. | Cada artigo pode ser lido em blocos de inglês, turco e português brasileiro.</p>
       </section>
-      <PostGrid posts={pagination.items} emptyMessage="No published posts are available yet. | Henüz yayında yazı yok. | Ainda não há postagens publicadas." />
+      <PostGrid posts={pagination.items} locale="en" emptyMessage="No published posts are available yet." />
       <Pagination data={pagination} pathname="/" searchParams={{ archive }} />
     </>
   );

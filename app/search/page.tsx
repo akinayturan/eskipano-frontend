@@ -5,6 +5,7 @@ import { PostGrid } from "@/components/PostGrid";
 import { getPosts, plainText, primaryTitle } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
+import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +16,7 @@ export const metadata: Metadata = {
     index: false,
     follow: true
   },
-  alternates: {
-    canonical: "/search"
-  }
+  alternates: languageAlternates("/search")
 };
 
 type Props = {

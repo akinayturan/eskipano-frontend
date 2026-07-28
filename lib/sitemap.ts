@@ -1,5 +1,6 @@
 import { type Category, type Page, type Post, type Tag } from "@/lib/api";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
+import { locales, localizedPath } from "@/lib/locale";
 
 export const SITEMAP_CHUNK_SIZE = 500;
 
@@ -21,50 +22,43 @@ export function chunkItems<T>(items: T[], page: number) {
 }
 
 export function fixedRouteEntries(): SitemapEntry[] {
-  return [
-    {
-      url: absoluteUrl("/"),
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1
-    }
-  ];
+  return locales.map((locale) => ({ url: absoluteUrl(localizedPath(locale)), lastModified: new Date(), changeFrequency: "daily", priority: locale === "en" ? 1 : 0.9 }));
 }
 
 export function pageEntries(pages: Page[]): SitemapEntry[] {
-  return pages.map((page) => ({
-    url: absoluteUrl(`/${page.slug}`),
+  return pages.flatMap((page) => locales.map((locale) => ({
+    url: absoluteUrl(localizedPath(locale, `/${page.slug}`)),
     lastModified: page.publishedAt,
     changeFrequency: "monthly",
-    priority: page.slug === "sitemap" ? 0.4 : 0.7
-  }));
+    priority: page.slug === "sitemap" ? 0.4 : locale === "en" ? 0.7 : 0.6
+  })));
 }
 
 export function postEntries(posts: Post[]): SitemapEntry[] {
-  return posts.map((post) => ({
-    url: absoluteUrl(`/${post.slug}`),
+  return posts.flatMap((post) => locales.map((locale) => ({
+    url: absoluteUrl(localizedPath(locale, `/${post.slug}`)),
     lastModified: post.publishedAt,
     changeFrequency: "weekly",
-    priority: 0.8
-  }));
+    priority: locale === "en" ? 0.8 : 0.7
+  })));
 }
 
 export function categoryEntries(categories: Category[]): SitemapEntry[] {
-  return categories.map((category) => ({
-    url: absoluteUrl(`/category/${category.slug}`),
+  return categories.flatMap((category) => locales.map((locale) => ({
+    url: absoluteUrl(localizedPath(locale, `/category/${category.slug}`)),
     lastModified: new Date(),
     changeFrequency: "weekly",
-    priority: 0.6
-  }));
+    priority: locale === "en" ? 0.6 : 0.5
+  })));
 }
 
 export function tagEntries(tags: Tag[]): SitemapEntry[] {
-  return tags.map((tag) => ({
-    url: absoluteUrl(`/tag/${tag.slug}`),
+  return tags.flatMap((tag) => locales.map((locale) => ({
+    url: absoluteUrl(localizedPath(locale, `/tag/${tag.slug}`)),
     lastModified: new Date(),
     changeFrequency: "weekly",
-    priority: 0.5
-  }));
+    priority: locale === "en" ? 0.5 : 0.4
+  })));
 }
 
 export function sitemapIndexXml(locations: string[]) {

@@ -7,6 +7,7 @@ import { SiteSidebar } from "@/components/SiteSidebar";
 import { categoryName, getCategories, getPostArchives, getPosts, getRecentPosts } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
+import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -23,9 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: category ? categoryName(category) : "Category",
     description: category?.description ?? undefined,
-    alternates: {
-      canonical: `/category/${slug}`
-    },
+    alternates: languageAlternates(`/category/${slug}`),
     openGraph: {
       title: category ? categoryName(category) : "Category",
       description: category?.description ?? undefined,

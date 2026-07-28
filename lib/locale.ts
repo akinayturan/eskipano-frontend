@@ -1,0 +1,79 @@
+import type { Metadata } from "next";
+import { contentParts, subtitleParts, titleParts, type Category, type Page, type Post } from "@/lib/api";
+
+export const locales = ["en", "tr", "pt"] as const;
+export type Locale = (typeof locales)[number];
+
+const languageTags: Record<Locale, string> = {
+  en: "en",
+  tr: "tr",
+  pt: "pt-BR"
+};
+
+const labels: Record<Locale, Record<string, string>> = {
+  en: {
+    home: "Home", categories: "Categories", tags: "Tags", search: "Search", allPosts: "All posts",
+    recentPosts: "Recent posts", archives: "Archives", previous: "Previous", next: "Next", sitemap: "Sitemap",
+    language: "English", noPosts: "No posts found.", searchPlaceholder: "Search posts"
+  },
+  tr: {
+    home: "Ana Sayfa", categories: "Kategoriler", tags: "Etiketler", search: "Arama", allPosts: "Tüm yazılar",
+    recentPosts: "Son Yazılar", archives: "Arşivler", previous: "Önceki", next: "Sonraki", sitemap: "Site Haritası",
+    language: "Türkçe", noPosts: "Yazı bulunamadı.", searchPlaceholder: "Yazılarda ara"
+  },
+  pt: {
+    home: "Início", categories: "Categorias", tags: "Tags", search: "Buscar", allPosts: "Todas as postagens",
+    recentPosts: "Postagens recentes", archives: "Arquivos", previous: "Anterior", next: "Próximo", sitemap: "Mapa do site",
+    language: "Português (Brasil)", noPosts: "Nenhuma postagem encontrada.", searchPlaceholder: "Pesquisar postagens"
+  }
+};
+
+export function isLocale(value: string): value is Locale {
+  return locales.includes(value as Locale);
+}
+
+export function localeTag(locale: Locale) {
+  return languageTags[locale];
+}
+
+export function text(locale: Locale, key: keyof (typeof labels)["en"]) {
+  return labels[locale][key];
+}
+
+export function localizedPath(locale: Locale, path = "/") {
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return locale === "en" ? normalized : `/${locale}${normalized === "/" ? "" : normalized}`;
+}
+
+export function localizedTitle(entry: Post | Page, locale: Locale) {
+  const titles = titleParts(entry);
+  return titles[locale] || titles.en || titles.tr || titles.pt;
+}
+
+export function localizedContent(entry: Post | Page, locale: Locale) {
+  const contents = contentParts(entry);
+  return contents[locale] || contents.en || contents.tr || contents.pt;
+}
+
+export function localizedSubtitle(post: Post, locale: Locale) {
+  const subtitles = subtitleParts(post);
+  return subtitles[locale] || "";
+}
+
+export function localizedCategoryName(category: Category, locale: Locale) {
+  const parts = category.name.split("/").map((part) => part.trim()).filter(Boolean);
+  const index: Record<Locale, number> = { tr: 0, en: 1, pt: 2 };
+  return parts[index[locale]] || parts[index.en] || category.name;
+}
+
+export function languageAlternates(path: string, locale: Locale = "en"): NonNullable<Metadata["alternates"]> {
+  return {
+    canonical: localizedPath(locale, path),
+    languages: {
+      en: localizedPath("en", path),
+      tr: localizedPath("tr", path),
+      "pt-BR": localizedPath("pt", path),
+      "x-default": localizedPath("en", path)
+    }
+  };
+}

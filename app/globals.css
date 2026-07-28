@@ -71,6 +71,30 @@ img {
   text-transform: uppercase;
 }
 
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.language-switcher a {
+  padding: 8px 9px;
+  color: var(--muted);
+}
+
+.language-switcher a + a {
+  border-left: 1px solid var(--line);
+}
+
+.language-switcher a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
 .theme-toggle {
   min-height: 38px;
   display: inline-flex;

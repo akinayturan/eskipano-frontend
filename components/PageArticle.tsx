@@ -1,54 +1,34 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { contentParts, primaryTitle, titleParts, type Page } from "@/lib/api";
+import { type Page } from "@/lib/api";
+import { localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
 
 type Props = {
   page: Page;
   fallbackTitle: string;
+  locale?: Locale;
 };
 
-export function PageArticle({ page, fallbackTitle }: Props) {
-  const titles = titleParts(page);
-  const contents = contentParts(page);
-  const title = primaryTitle(page) || fallbackTitle;
-  const hasSplitContent = Boolean(contents.tr || contents.en || contents.pt);
+export function PageArticle({ page, fallbackTitle, locale = "en" }: Props) {
+  const title = localizedTitle(page, locale) || fallbackTitle;
+  const content = localizedContent(page, locale);
   const rawContent = normalizePageContent(page.content);
   const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: title, href: `/${page.slug}` }
+    { name: text(locale, "home"), href: localizedPath(locale) },
+    { name: title, href: localizedPath(locale, `/${page.slug}`) }
   ];
 
   return (
     <article className="article page-article">
-      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: page.seoDescription || page.excerpt, path: `/${page.slug}` })]} />
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: page.seoDescription || page.excerpt, path: localizedPath(locale, `/${page.slug}`) })]} />
       <Breadcrumbs items={breadcrumbs} />
-      <p className="page-kicker">EN / TR / PT</p>
       <h1>{title}</h1>
-      <div className="article-title-translations" aria-label="Diğer dillerde sayfa başlıkları">
-        {titles.tr ? <p>🇹🇷 {titles.tr}</p> : null}
-        {titles.pt ? <p>🇵🇹 {titles.pt}</p> : null}
-      </div>
 
-      {hasSplitContent ? (
+      {content ? (
         <div className="article-languages">
-          {contents.en ? (
-            <section className="language-section" lang="en">
-              <h2 className="language-heading">🇬🇧 English</h2>
-              <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(contents.en) }} />
-            </section>
-          ) : null}
-          {contents.tr ? (
-            <section className="language-section" lang="tr">
-              <h2 className="language-heading">🇹🇷 Türkçe</h2>
-              <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(contents.tr) }} />
-            </section>
-          ) : null}
-          {contents.pt ? (
-            <section className="language-section" lang="pt-BR">
-              <h2 className="language-heading">🇵🇹 Português (Brasil)</h2>
-              <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(contents.pt) }} />
-            </section>
-          ) : null}
+          <section className="language-section" lang={locale === "pt" ? "pt-BR" : locale}>
+            <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(content) }} />
+          </section>
         </div>
       ) : (
         <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: rawContent }} />

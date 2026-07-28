@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { PrimaryNavigation } from "@/components/PrimaryNavigation";
 
 export function Header({ logoSrc }: { logoSrc: string }) {
   return (
@@ -9,11 +12,10 @@ export function Header({ logoSrc }: { logoSrc: string }) {
           <img alt="" className="brand-mark" src={logoSrc} />
           Eski Pano
         </Link>
-        <nav className="nav" aria-label="Ana menü">
-          <Link href="/">Writings | Yazılar | Escritos</Link>
-          <Link href="/about-us">About Us | Hakkımızda | Sobre nós</Link>
-          <Link href="/contact">Contact | İletişim | Contato</Link>
-        </nav>
+        <PrimaryNavigation />
+        <Suspense fallback={null}>
+          <LanguageSwitcher />
+        </Suspense>
         <ThemeToggle />
       </div>
     </header>

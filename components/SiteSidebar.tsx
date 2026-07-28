@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import {type Category, categoryName, type Post, type PostArchive, primaryTitle} from '@/lib/api';
+import {type Category, type Post, type PostArchive} from '@/lib/api';
+import { localizedCategoryName, localizedPath, localizedTitle, text, type Locale } from '@/lib/locale';
 
-export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[]; categories: Category[]; archives?: PostArchive[] }) {
+export function SiteSidebar({ posts, categories, archives = [], locale = "en" }: { posts: Post[]; categories: Category[]; archives?: PostArchive[]; locale?: Locale }) {
 
   return (
     <aside className="site-sidebar" aria-label="Yan menü">
@@ -12,11 +13,11 @@ export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[
       </section>
 
       <section className="sidebar-widget">
-        <h2>Recent Posts | Son Yazılar | Postagens recentes</h2>
+        <h2>{text(locale, "recentPosts")}</h2>
         <div className="sidebar-link-list">
           {posts.slice(0, 5).map((post) => (
-            <Link href={`/${post.slug}`} key={post.id}>
-              {primaryTitle(post)}
+            <Link href={localizedPath(locale, `/${post.slug}`)} key={post.id}>
+              {localizedTitle(post, locale)}
             </Link>
           ))}
         </div>
@@ -24,11 +25,11 @@ export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[
 
       {archives.length ? (
         <section className="sidebar-widget">
-          <h2>Archives | Arşivler | Arquivos</h2>
+          <h2>{text(locale, "archives")}</h2>
           <div className="sidebar-link-list sidebar-compact-list">
             {archives.map((archive) => (
-              <Link href={`/?archive=${archive.key}`} key={archive.key}>
-                {archiveLabel(archive)}
+              <Link href={`${localizedPath(locale)}?archive=${archive.key}`} key={archive.key}>
+                {archiveLabel(archive, locale)}
               </Link>
             ))}
           </div>
@@ -37,11 +38,11 @@ export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[
 
       {categories.length ? (
         <section className="sidebar-widget">
-          <h2>Categories | Kategoriler | Categorias</h2>
+          <h2>{text(locale, "categories")}</h2>
           <div className="sidebar-link-list">
             {categories.map((category) => (
-              <Link href={`/category/${category.slug}`} key={category.id}>
-                {categoryName(category)}
+              <Link href={localizedPath(locale, `/category/${category.slug}`)} key={category.id}>
+                {localizedCategoryName(category, locale)}
               </Link>
             ))}
           </div>
@@ -49,19 +50,19 @@ export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[
       ) : null}
 
       <section className="sidebar-widget">
-        <h2>Search | Arama | Busca</h2>
-        <form className="search-form" action="/search">
-          <input aria-label="Search" name="q" placeholder="Search posts" type="search" />
-          <button type="submit">Search</button>
+        <h2>{text(locale, "search")}</h2>
+        <form className="search-form" action={localizedPath(locale, "/search")}>
+          <input aria-label={text(locale, "search")} name="q" placeholder={text(locale, "searchPlaceholder")} type="search" />
+          <button type="submit">{text(locale, "search")}</button>
         </form>
       </section>
 
         <section className="sidebar-widget">
             <div className="sidebar-link-list sidebar-compact-list">
-                <Link href="/privacy-policy">Privacy Policy | Gizlilik Politikası | Política de Privacidade</Link>
-                <Link href="/about-us">About Us | Hakkımızda | Sobre Nós</Link>
-                <Link href="/contact">Contact | İletişim | Contato</Link>
-                <Link href="/sitemap">Sitemap | Site Haritası | Mapa do Site</Link>
+                <Link href={localizedPath(locale, "/privacy-policy")}>Privacy Policy</Link>
+                <Link href={localizedPath(locale, "/about-us")}>About Us</Link>
+                <Link href={localizedPath(locale, "/contact")}>Contact</Link>
+                <Link href={localizedPath(locale, "/sitemap")}>{text(locale, "sitemap")}</Link>
             </div>
         </section>
 
@@ -75,10 +76,8 @@ export function SiteSidebar({ posts, categories, archives = [] }: { posts: Post[
   );
 }
 
-function archiveLabel(archive: PostArchive) {
+function archiveLabel(archive: PostArchive, locale: Locale) {
   const date = new Date(Date.UTC(archive.year, archive.month - 1, 1));
-  const en = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
-  const tr = new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
-  const pt = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
-  return `${en} | ${tr} | ${pt} (${archive.count})`;
+  const formatLocale = locale === "pt" ? "pt-BR" : locale === "tr" ? "tr-TR" : "en-US";
+  return `${new Intl.DateTimeFormat(formatLocale, { month: "long", year: "numeric", timeZone: "UTC" }).format(date)} (${archive.count})`;
 }

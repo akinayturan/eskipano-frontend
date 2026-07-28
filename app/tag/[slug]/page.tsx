@@ -7,6 +7,7 @@ import { SiteSidebar } from "@/components/SiteSidebar";
 import { getCategories, getPostArchives, getPosts, getRecentPosts, getTags } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
+import { languageAlternates } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -24,9 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: tag?.description ?? `Posts tagged ${title}.`,
-    alternates: {
-      canonical: `/tag/${slug}`
-    },
+    alternates: languageAlternates(`/tag/${slug}`),
     openGraph: {
       title,
       description: tag?.description ?? `Posts tagged ${title}.`,
