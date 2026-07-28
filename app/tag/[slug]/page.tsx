@@ -25,6 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: tag?.description ?? `Posts tagged ${title}.`,
+    robots: {
+      index: false,
+      follow: true
+    },
     alternates: languageAlternates(`/tag/${slug}`),
     openGraph: {
       title,
