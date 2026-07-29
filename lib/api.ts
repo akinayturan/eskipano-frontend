@@ -152,7 +152,7 @@ export function getPages(params?: { includeContent?: boolean }) {
     includeContent: String(params?.includeContent ?? false)
   });
 
-  return fetchJson<Page[]>(`/pages?${query}`);
+  return fetchJson<Page[] | PaginatedResponse<Page>>(`/pages?${query}`).then(unwrapList);
 }
 
 export function getPage(slug: string) {

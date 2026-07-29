@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { Content, hasShortcode } from "@/components/Content";
 import { getCategories, getPage, getPages, getPosts } from "@/lib/api";
 import { localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
@@ -18,20 +19,35 @@ export async function SitemapPage({ locale }: { locale: Locale }) {
     getPosts({ take: 200 }).catch(() => [])
   ]);
   const title = page ? localizedTitle(page, locale) || fallbackTitle[locale] : fallbackTitle[locale];
-  const description = page ? localizedContent(page, locale) : "";
+  const description = page ? normalizeSitemapShortcode(localizedContent(page, locale)) : "";
   const path = localizedPath(locale, "/sitemap");
   const breadcrumbs = [
     { name: text(locale, "home"), href: localizedPath(locale) },
     { name: title, href: path }
   ];
+  const sitemapSections = <SitemapSections locale={locale} pages={pages} categories={categories} posts={posts} />;
+  const hasSitemapShortcode = hasShortcode(description, "Sitemap");
 
   return (
     <article className="article page-article">
       <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description, path })]} />
       <Breadcrumbs items={breadcrumbs} />
       <h1>{title}</h1>
-      {description ? <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: description }} /> : null}
-      <div className="sitemap-sections">
+      {description ? <Content className="article-content wp-page-content page-article-content" html={description} shortcodes={{ Sitemap: sitemapSections }} /> : sitemapSections}
+      {!hasSitemapShortcode && description ? sitemapSections : null}
+    </article>
+  );
+}
+
+type SitemapSectionsProps = {
+  locale: Locale;
+  pages: Awaited<ReturnType<typeof getPages>>;
+  categories: Awaited<ReturnType<typeof getCategories>>;
+  posts: Awaited<ReturnType<typeof getPosts>>;
+};
+
+function SitemapSections({ locale, pages, categories, posts }: SitemapSectionsProps) {
+  return <div className="sitemap-sections">
         <section>
           <h2>{text(locale, "pages")}</h2>
           <div className="sidebar-link-list sidebar-compact-list">
@@ -65,7 +81,13 @@ export async function SitemapPage({ locale }: { locale: Locale }) {
             ))}
           </div>
         </section>
-      </div>
-    </article>
-  );
+  </div>;
+}
+
+function normalizeSitemapShortcode(content: string) {
+  if (content.trim() === "-") {
+    return "{{Sitemap}}";
+  }
+
+  return content.replace(/\[rank_math_html_sitemap\]/gi, "{{Sitemap}}");
 }
