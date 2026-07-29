@@ -57,7 +57,7 @@ export default async function SearchPage({ searchParams }: Props) {
           breadcrumbJsonLd(breadcrumbs),
           collectionPageJsonLd({ title, description: "Search Eski Pano posts.", path: q ? `/search?q=${encodeURIComponent(q)}` : "/search" }),
           itemListJsonLd(pagination.items.map((post) => ({
-            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           })))
         ]}

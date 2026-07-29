@@ -4,6 +4,16 @@ export type MediaFile = {
   altText?: string | null;
 };
 
+export type SeoMetadata = {
+  id: number;
+  languageCode: string;
+  title?: string | null;
+  description?: string | null;
+  canonicalPath?: string | null;
+  robots?: string | null;
+  imageMediaFile?: MediaFile | null;
+};
+
 export type Category = {
   id: number;
   titleTr?: string | null;
@@ -13,6 +23,7 @@ export type Category = {
   contentTr?: string | null;
   contentEn?: string | null;
   contentPt?: string | null;
+  seoMetadata?: SeoMetadata[];
 };
 
 export type Tag = {
@@ -36,8 +47,7 @@ export type Post = {
   contentPt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
+  seoMetadata?: SeoMetadata[];
   featuredImage?: MediaFile | null;
   categories: Category[];
   tags: Tag[];
@@ -67,10 +77,7 @@ export type Page = {
   excerpt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  canonicalUrl?: string | null;
-  noIndex: boolean;
+  seoMetadata?: SeoMetadata[];
   featuredImage?: MediaFile | null;
 };
 
@@ -275,4 +282,11 @@ export function plainText(html: string, limit = 160) {
     .trim();
 
   return text.length > limit ? `${text.slice(0, limit).trim()}...` : text;
+}
+
+export function seoMetadataFor(entry: { seoMetadata?: SeoMetadata[] }, locale: "en" | "tr" | "pt") {
+  const metadata = entry.seoMetadata || [];
+  return metadata.find((item) => item.languageCode === locale)
+    || metadata.find((item) => item.languageCode === "en")
+    || metadata[0];
 }

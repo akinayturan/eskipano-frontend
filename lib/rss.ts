@@ -1,4 +1,4 @@
-import { categoryName, contentParts, mediaUrl, plainText, primaryTitle, type Post } from "@/lib/api";
+import { categoryName, contentParts, mediaUrl, plainText, primaryTitle, seoMetadataFor, type Post } from "@/lib/api";
 import { absoluteUrl, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const FEED_LIMIT = 10;
@@ -46,7 +46,7 @@ function rssItem(post: Post) {
     content.tr ? `<h2>Türkçe</h2>${content.tr}` : "",
     content.pt ? `<h2>Português</h2>${content.pt}` : ""
   ].filter(Boolean).join("");
-  const description = post.seoDescription || plainText(content.en || content.tr || content.pt, 220);
+  const description = seoMetadataFor(post, "en")?.description || plainText(content.en || content.tr || content.pt, 220);
   const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : null;
   const categories = post.categories.map((category) => `<category>${escapeXml(categoryName(category))}</category>`).join("");
 

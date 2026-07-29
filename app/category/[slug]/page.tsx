@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { categoryName, getCategories, getPostArchives, getPosts, getRecentPosts } from "@/lib/api";
+import { categoryName, getCategories, getPostArchives, getPosts, getRecentPosts, seoMetadataFor } from "@/lib/api";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { languageAlternates } from "@/lib/locale";
@@ -20,14 +20,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const categories = await getCategories().catch(() => []);
   const category = categories.find((item) => item.slug === slug);
+  const seo = category ? seoMetadataFor(category, "en") : undefined;
+  const title = seo?.title || (category ? categoryName(category) : "Category");
+  const description = seo?.description || category?.contentEn || undefined;
+  const alternates = languageAlternates(`/category/${slug}`);
 
   return {
-    title: category ? categoryName(category) : "Category",
-    description: category?.contentEn ?? undefined,
-    alternates: languageAlternates(`/category/${slug}`),
+    title,
+    description,
+    alternates: {...alternates, canonical: seo?.canonicalPath || alternates.canonical},
+    robots: seo?.robots ? {
+      index: !seo.robots.startsWith("noindex"),
+      follow: !seo.robots.endsWith("nofollow")
+    } : undefined,
     openGraph: {
-      title: category ? categoryName(category) : "Category",
-      description: category?.contentEn ?? undefined,
+      title,
+      description,
       type: "website",
       url: `/category/${slug}`
     }
@@ -58,7 +66,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           breadcrumbJsonLd(breadcrumbs),
           collectionPageJsonLd({ title, description: category?.contentEn, path: `/category/${slug}` }),
           itemListJsonLd(pagination.items.map((post) => ({
-            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           })))
         ]}

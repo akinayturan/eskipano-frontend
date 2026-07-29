@@ -64,7 +64,7 @@ export default async function TagPage({ params, searchParams }: Props) {
           breadcrumbJsonLd(breadcrumbs),
           collectionPageJsonLd({ title, description: tag?.description, path: `/tag/${slug}` }),
           itemListJsonLd(pagination.items.map((post) => ({
-            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           })))
         ]}

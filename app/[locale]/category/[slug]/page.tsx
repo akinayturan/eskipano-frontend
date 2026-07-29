@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { getCategories, getPostArchives, getPosts, getRecentPosts } from "@/lib/api";
+import { getCategories, getPostArchives, getPosts, getRecentPosts, seoMetadataFor } from "@/lib/api";
 import { isLocale, languageAlternates, localizedCategoryContent, localizedCategoryName, localizedPath, text } from "@/lib/locale";
 import { paginateItems, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
@@ -16,8 +16,19 @@ type Props = { params: Promise<{ locale: string; slug: string }>; searchParams?:
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params; if (!isLocale(locale)) return {};
   const category = (await getCategories().catch(() => [])).find((item) => item.slug === slug);
-  const title = category ? localizedCategoryName(category, locale) : text(locale, "categories");
-  return { title, description: category ? localizedCategoryContent(category, locale) : undefined, alternates: languageAlternates(`/category/${slug}`, locale) };
+  const seo = category ? seoMetadataFor(category, locale) : undefined;
+  const title = seo?.title || (category ? localizedCategoryName(category, locale) : text(locale, "categories"));
+  const description = seo?.description || (category ? localizedCategoryContent(category, locale) : undefined);
+  const alternates = languageAlternates(`/category/${slug}`, locale);
+  return {
+    title,
+    description,
+    alternates: {...alternates, canonical: seo?.canonicalPath || alternates.canonical},
+    robots: seo?.robots ? {
+      index: !seo.robots.startsWith("noindex"),
+      follow: !seo.robots.endsWith("nofollow")
+    } : undefined
+  };
 }
 export default async function LocalizedCategoryPage({ params, searchParams }: Props) {
   const { locale, slug } = await params; if (!isLocale(locale)) notFound();

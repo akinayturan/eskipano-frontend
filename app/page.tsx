@@ -52,7 +52,7 @@ export default async function HomePage({ searchParams }: Props) {
             path: archive ? `/?archive=${archive}` : "/"
           }),
           itemListJsonLd(pagination.items.map((post) => ({
-            name: post.seoTitle || post.titleEn || post.titleTr || post.titlePt || post.slug,
+            name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           }))),
           ...(breadcrumbs.length ? [breadcrumbJsonLd(breadcrumbs)] : [])

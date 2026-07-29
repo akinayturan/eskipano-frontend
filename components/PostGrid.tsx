@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { mediaUrl, plainText, primaryTitle, type Post } from "@/lib/api";
+import { mediaUrl, plainText, primaryTitle, seoMetadataFor, type Post } from "@/lib/api";
 import { localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 
 export function PostGrid({ posts, compact = false, emptyMessage, locale = "en" }: { posts: Post[]; compact?: boolean; emptyMessage?: string; locale?: Locale }) {
@@ -36,7 +36,7 @@ export function PostGrid({ posts, compact = false, emptyMessage, locale = "en" }
 }
 
 function PostSummary({ compact, post, locale }: { compact: boolean; post: Post; locale: Locale }) {
-  const summary = locale === "en" ? post.seoDescription || localizedContent(post, locale) : localizedContent(post, locale);
+  const summary = seoMetadataFor(post, locale)?.description || localizedContent(post, locale);
 
   return summary ? <p>{plainText(summary, compact ? 110 : 150)}</p> : null;
 }

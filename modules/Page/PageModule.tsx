@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
 import { PageArticle } from "@/components/PageArticle";
-import { plainText, primaryTitle, type Page } from "@/lib/api";
+import { plainText, primaryTitle, seoMetadataFor, type Page } from "@/lib/api";
 import { languageAlternates, localizedContent, localizedTitle, type Locale } from "@/lib/locale";
 
 export function getPageModuleMetadata(page: Page, locale: Locale = "en"): Metadata {
-  const title = locale === "en" && page.seoTitle ? page.seoTitle : localizedTitle(page, locale);
-  const description = locale === "en" && page.seoDescription ? page.seoDescription : page.excerpt || plainText(localizedContent(page, locale), 155);
+  const seo = seoMetadataFor(page, locale);
+  const title = seo?.title || localizedTitle(page, locale);
+  const description = seo?.description || page.excerpt || plainText(localizedContent(page, locale), 155);
+  const alternates = languageAlternates(`/${page.slug}`, locale);
 
   return {
     title,
     description,
-    alternates: languageAlternates(`/${page.slug}`, locale),
-    robots: page.noIndex ? { index: false, follow: false } : undefined
+    alternates: {
+      ...alternates,
+      canonical: seo?.canonicalPath || alternates.canonical
+    },
+    robots: seo?.robots ? {
+      index: !seo.robots.startsWith("noindex"),
+      follow: !seo.robots.endsWith("nofollow")
+    } : undefined
   };
 }
 

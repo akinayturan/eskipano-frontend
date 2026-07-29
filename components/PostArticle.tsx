@@ -3,25 +3,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { contentParts, mediaUrl, plainText, primaryTitle, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
+import { contentParts, mediaUrl, plainText, primaryTitle, seoMetadataFor, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
 import { languageAlternates, localizedCategoryName, localizedContent, localizedPath, localizedSubtitle, localizedTitle, text, type Locale } from "@/lib/locale";
 import { blogPostingJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
 export function buildPostMetadata(post: Post, locale: Locale = "en"): Metadata {
-  const title = locale === "en" && post.seoTitle ? post.seoTitle : localizedTitle(post, locale);
+  const seo = seoMetadataFor(post, locale);
+  const title = seo?.title || localizedTitle(post, locale);
   const content = localizedContent(post, locale);
-  const description = locale === "en" && post.seoDescription ? post.seoDescription : plainText(content, 155);
-  const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : undefined;
+  const description = seo?.description || plainText(content, 155);
+  const seoImage = seo?.imageMediaFile?.publicUrl;
+  const image = seoImage ? mediaUrl(seoImage) : post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : undefined;
   const path = localizedPath(locale, `/${post.slug}`);
+  const alternates = languageAlternates(`/${post.slug}`, locale);
 
   return {
     title,
     description,
-    alternates: languageAlternates(`/${post.slug}`, locale),
+    alternates: {
+      ...alternates,
+      canonical: seo?.canonicalPath || alternates.canonical
+    },
+    robots: robotsMetadata(seo?.robots),
     openGraph: {
       title,
       description,
-      url: path,
+      url: seo?.canonicalPath || path,
       type: "article",
       publishedTime: post.publishedAt ?? undefined,
       images: image ? [{ url: image, alt: post.featuredImage?.altText ?? primaryTitle(post) }] : undefined
@@ -45,7 +52,7 @@ export function PostArticle({ post, posts, categories, adjacent, archives, local
     ...(category ? [{ name: localizedCategoryName(category, locale), href: localizedPath(locale, `/category/${category.slug}`) }] : []),
     { name: title, href: localizedPath(locale, `/${post.slug}`) }
   ];
-  const description = locale === "en" && post.seoDescription ? post.seoDescription : plainText(content, 180);
+  const description = seoMetadataFor(post, locale)?.description || plainText(content, 180);
   const image = post.featuredImage?.publicUrl ? mediaUrl(post.featuredImage.publicUrl) : null;
 
   return (
@@ -87,6 +94,17 @@ export function PostArticle({ post, posts, categories, adjacent, archives, local
       <SiteSidebar posts={posts} categories={categories} archives={archives} locale={locale} />
     </div>
   );
+}
+
+function robotsMetadata(robots?: string | null): Metadata["robots"] {
+  if (!robots) {
+    return undefined;
+  }
+
+  return {
+    index: !robots.startsWith("noindex"),
+    follow: !robots.endsWith("nofollow")
+  };
 }
 
 function formatPostedDate(value: string) {
