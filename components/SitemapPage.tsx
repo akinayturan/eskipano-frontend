@@ -27,10 +27,11 @@ export async function SitemapPage({ locale }: { locale: Locale }) {
   ];
   const sitemapSections = <SitemapSections locale={locale} pages={pages} categories={categories} posts={posts} />;
   const hasSitemapShortcode = hasShortcode(description, "Sitemap");
+  const schemaDescription = hasSitemapShortcode ? "" : description;
 
   return (
     <article className="article page-article">
-      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description, path })]} />
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: schemaDescription, path })]} />
       <Breadcrumbs items={breadcrumbs} />
       <h1>{title}</h1>
       {description ? <Content className="article-content wp-page-content page-article-content" html={description} shortcodes={{ Sitemap: sitemapSections }} /> : sitemapSections}
