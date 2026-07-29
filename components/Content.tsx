@@ -29,7 +29,7 @@ export function Content({ html, className, shortcodes = {} }: ContentProps) {
     }
 
     const before = html.slice(lastIndex, match.index);
-    if (before) {
+    if (before.trim()) {
       nodes.push(<div className={className} dangerouslySetInnerHTML={{ __html: before }} key={`html-${lastIndex}`} />);
     }
 
@@ -39,7 +39,7 @@ export function Content({ html, className, shortcodes = {} }: ContentProps) {
   }
 
   const after = html.slice(lastIndex);
-  if (after) {
+  if (after.trim()) {
     nodes.push(<div className={className} dangerouslySetInnerHTML={{ __html: after }} key={`html-${lastIndex}`} />);
   }
 
