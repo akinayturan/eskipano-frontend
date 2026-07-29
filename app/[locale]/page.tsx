@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPageModuleMetadata, PageModule } from "@/modules/Page/PageModule";
 import { getPostModuleMetadata, PostModule } from "@/modules/Post/PostModule";
 import { getAdjacentPosts, getCategories, getPage, getPost, getPostArchives, getRecentPosts } from "@/lib/api";
@@ -24,6 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function SlugPage({ params }: Props) {
   const { locale: slug } = await params;
+  if (slug === "home") {
+    redirect("/");
+  }
+
   const page = await getPage(slug).catch(() => null);
 
   if (page) {

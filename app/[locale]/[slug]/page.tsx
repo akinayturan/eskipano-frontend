@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getPageModuleMetadata, PageModule } from "@/modules/Page/PageModule";
 import { getPostModuleMetadata, PostModule } from "@/modules/Post/PostModule";
 import { getAdjacentPosts, getCategories, getPage, getPost, getPostArchives, getRecentPosts } from "@/lib/api";
@@ -31,6 +31,10 @@ export default async function LocalizedSlugPage({ params }: Props) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) {
     notFound();
+  }
+
+  if (slug === "home") {
+    redirect(locale === "en" ? "/" : `/${locale}`);
   }
 
   if (slug === "sitemap") {

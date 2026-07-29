@@ -27,7 +27,7 @@ export function fixedRouteEntries(): SitemapEntry[] {
 }
 
 export function pageEntries(pages: Page[]): SitemapEntry[] {
-  return pages.flatMap((page) => locales.map((locale) => ({
+  return pages.filter((page) => page.slug !== "home").flatMap((page) => locales.map((locale) => ({
     url: absoluteUrl(localizedPath(locale, `/${page.slug}`)),
     lastModified: page.publishedAt,
     changeFrequency: "monthly",

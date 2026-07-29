@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { LocalizedHomePage } from "@/modules/Home/LocalizedHomePage";
-import { languageAlternates } from "@/lib/locale";
+import { getHomePageMetadata, LocalizedHomePage } from "@/modules/Home/LocalizedHomePage";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Histórias Retro, Históricas e Vintage", alternates: languageAlternates("/", "pt") };
+export async function generateMetadata(): Promise<Metadata> {
+  return getHomePageMetadata("pt");
+}
 
 export default async function PortugueseHomePage({ searchParams }: { searchParams?: Promise<{ archive?: string; page?: string }> }) {
   const params = await searchParams;

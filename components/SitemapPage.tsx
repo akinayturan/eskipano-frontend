@@ -53,7 +53,7 @@ function SitemapSections({ locale, pages, categories, posts }: SitemapSectionsPr
           <h2>{text(locale, "pages")}</h2>
           <div className="sidebar-link-list sidebar-compact-list">
             {pages.map((item) => (
-              <Link href={localizedPath(locale, `/${item.slug}`)} key={item.id}>
+              <Link href={localizedPath(locale, item.slug === "home" ? "/" : `/${item.slug}`)} key={item.id}>
                 {localizedTitle(item, locale)}
               </Link>
             ))}
