@@ -61,7 +61,6 @@ export type Page = {
   titleEn?: string | null;
   titlePt?: string | null;
   slug: string;
-  content: string;
   contentTr?: string | null;
   contentEn?: string | null;
   contentPt?: string | null;

@@ -14,7 +14,7 @@ export function Content({ html, className, shortcodes = {} }: ContentProps) {
   const normalizedShortcodes = Object.fromEntries(
     Object.entries(shortcodes).map(([name, component]) => [name.toLowerCase(), component])
   );
-  const pattern = /\{\{\s*([a-z][\w-]*)\s*\}\}/gi;
+  const pattern = /(?:<p>\s*)?\{\{\s*([a-z][\w-]*)\s*\}\}(?:\s*<\/p>)?/gi;
   const nodes: ReactNode[] = [];
   let lastIndex = 0;
   let match: RegExpExecArray | null;

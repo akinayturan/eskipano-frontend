@@ -12,7 +12,6 @@ type Props = {
 export function PageArticle({ page, fallbackTitle, locale = "en" }: Props) {
   const title = localizedTitle(page, locale) || fallbackTitle;
   const content = localizedContent(page, locale);
-  const rawContent = normalizePageContent(page.content);
   const breadcrumbs = [
     { name: text(locale, "home"), href: localizedPath(locale) },
     { name: title, href: localizedPath(locale, `/${page.slug}`) }
@@ -31,7 +30,7 @@ export function PageArticle({ page, fallbackTitle, locale = "en" }: Props) {
           </section>
         </div>
       ) : (
-        <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: rawContent }} />
+        null
       )}
     </article>
   );
