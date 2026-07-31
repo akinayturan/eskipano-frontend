@@ -4,8 +4,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { categoryName, getCategories, getPostArchives, getPosts, getRecentPosts, seoMetadataFor } from "@/lib/api";
-import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { categoryName, getCategories, getPostArchives, getPostPage, getRecentPosts, seoMetadataFor } from "@/lib/api";
+import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { languageAlternates } from "@/lib/locale";
 
@@ -45,15 +45,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const requestedPage = pageFromParam((await searchParams)?.page);
-  const [posts, recentPosts, archives, categories] = await Promise.all([
-    getPosts({ category: slug }).catch(() => []),
+  const [postPage, recentPosts, archives, categories] = await Promise.all([
+    getPostPage({ category: slug, page: requestedPage, itemPerPage: 15, languageCode: "en" }).catch(() => ({ currentPage: requestedPage, pageCount: 0, itemCount: 0, data: [] })),
     getRecentPosts(5).catch(() => []),
     getPostArchives(12).catch(() => []),
     getCategories().catch(() => [])
   ]);
   const category = categories.find((item) => item.slug === slug);
   const title = category ? categoryName(category) : "Category";
-  const pagination = paginateItems(posts, requestedPage);
   const breadcrumbs = [
     { name: "Home", href: "/" },
     { name: title, href: `/category/${slug}` }
@@ -65,7 +64,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
         data={[
           breadcrumbJsonLd(breadcrumbs),
           collectionPageJsonLd({ title, description: category?.contentEn, path: `/category/${slug}` }),
-          itemListJsonLd(pagination.items.map((post) => ({
+          itemListJsonLd(postPage.data.map((post) => ({
             name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           })))
@@ -81,8 +80,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           <Link className="pill" href="/">
             All posts | Tüm yazılar
           </Link>
-          <PostGrid posts={pagination.items} compact emptyMessage="No posts in this category yet. | Bu kategoride henüz yazı yok. | Ainda não há postagens nesta categoria." />
-          <Pagination data={pagination} pathname={`/category/${slug}`} />
+          <PostGrid posts={postPage.data} compact emptyMessage="No posts in this category yet. | Bu kategoride henüz yazı yok. | Ainda não há postagens nesta categoria." />
+          <Pagination data={postPage} itemPerPage={15} pathname={`/category/${slug}`} />
         </div>
         <SiteSidebar posts={recentPosts} categories={categories} archives={archives} />
       </div>

@@ -4,8 +4,8 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { getCategories, getPostArchives, getPosts, getRecentPosts, getTags } from "@/lib/api";
-import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { getCategories, getPostArchives, getPostPage, getRecentPosts, getTags } from "@/lib/api";
+import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { languageAlternates } from "@/lib/locale";
 
@@ -42,8 +42,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function TagPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const requestedPage = pageFromParam((await searchParams)?.page);
-  const [posts, recentPosts, archives, categories, tags] = await Promise.all([
-    getPosts({ tag: slug }).catch(() => []),
+  const [postPage, recentPosts, archives, categories, tags] = await Promise.all([
+    getPostPage({ tag: slug, page: requestedPage, itemPerPage: 15, languageCode: "en" }).catch(() => ({ currentPage: requestedPage, pageCount: 0, itemCount: 0, data: [] })),
     getRecentPosts(5).catch(() => []),
     getPostArchives(12).catch(() => []),
     getCategories().catch(() => []),
@@ -51,7 +51,6 @@ export default async function TagPage({ params, searchParams }: Props) {
   ]);
   const tag = tags.find((item) => item.slug === slug);
   const title = tag ? tag.name : "Tag";
-  const pagination = paginateItems(posts, requestedPage);
   const breadcrumbs = [
     { name: "Home", href: "/" },
     { name: title, href: `/tag/${slug}` }
@@ -63,7 +62,7 @@ export default async function TagPage({ params, searchParams }: Props) {
         data={[
           breadcrumbJsonLd(breadcrumbs),
           collectionPageJsonLd({ title, description: tag?.description, path: `/tag/${slug}` }),
-          itemListJsonLd(pagination.items.map((post) => ({
+          itemListJsonLd(postPage.data.map((post) => ({
             name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           })))
@@ -79,8 +78,8 @@ export default async function TagPage({ params, searchParams }: Props) {
           <Link className="pill" href="/">
             All posts | Tüm yazılar
           </Link>
-          <PostGrid posts={pagination.items} compact emptyMessage="No posts for this tag yet. | Bu etikette henüz yazı yok. | Ainda não há postagens com esta tag." />
-          <Pagination data={pagination} pathname={`/tag/${slug}`} />
+          <PostGrid posts={postPage.data} compact emptyMessage="No posts for this tag yet. | Bu etikette henüz yazı yok. | Ainda não há postagens com esta tag." />
+          <Pagination data={postPage} itemPerPage={15} pathname={`/tag/${slug}`} />
         </div>
         <SiteSidebar posts={recentPosts} categories={categories} archives={archives} />
       </div>

@@ -4,9 +4,9 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Content, hasShortcode } from "@/components/Content";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
-import { getCategories, getPage, getPosts, plainText, seoMetadataFor } from "@/lib/api";
+import { getCategories, getPage, getPostPage, plainText, seoMetadataFor, type PaginatedResponse, type Post } from "@/lib/api";
 import { languageAlternates, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
-import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { pageFromParam } from "@/lib/pagination";
 import { collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 const fallbackMetadata: Record<Locale, {title: string; description: string}> = {
@@ -34,13 +34,12 @@ export async function getHomePageMetadata(locale: Locale): Promise<Metadata> {
 }
 
 export async function LocalizedHomePage({ locale, archive, page }: { locale: Locale; archive?: string; page?: string }) {
-  const [homePage, posts, categories] = await Promise.all([
+  const requestedPage = pageFromParam(page);
+  const [homePage, postPage, categories] = await Promise.all([
     getPage("home").catch(() => null),
-    getPosts({includeContent: locale !== "en"}).catch(() => []),
+    getPostPage({page: requestedPage, itemPerPage: 15, archive, languageCode: locale}).catch(() => emptyPostPage(requestedPage)),
     getCategories().catch(() => [])
   ]);
-  const visible = archive ? posts.filter((post) => post.publishedAt?.startsWith(archive)) : posts;
-  const pagination = paginateItems(visible, pageFromParam(page));
   const title = archive ? archiveLabel(archive, locale) : locale === "tr" ? "Yeni Seçkiler" : locale === "pt" ? "Novas Seleções" : "New Selections";
   const managedContent = homePage ? localizedContent(homePage, locale) : "";
   const template = managedContent || '{{home_header}}\n{{categories}}\n{{articles limit="-1"}}';
@@ -48,9 +47,8 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Loc
   const categoryStrip = <CategoryStrip locale={locale} categories={categories} />;
   const renderArticles = (attributes: Record<string, string>) => {
     const limit = Number(attributes.limit ?? -1);
-    const limitedPosts = Number.isFinite(limit) && limit >= 0 ? visible.slice(0, limit) : visible;
-    const limitedPagination = paginateItems(limitedPosts, pageFromParam(page));
-    return <ArticleListing locale={locale} archive={archive} title={title} posts={limitedPagination.items} pagination={limitedPagination} />;
+    const posts = Number.isFinite(limit) && limit >= 0 ? postPage.data.slice(0, limit) : postPage.data;
+    return <ArticleListing locale={locale} archive={archive} title={title} posts={posts} pagination={postPage} />;
   };
   const completeHome = <>{homeHeader}{categoryStrip}{renderArticles({limit: "-1"})}</>;
   const hasArticlesShortcode = hasShortcode(template, "articles") || hasShortcode(template, "artickles") || hasShortcode(template, "home");
@@ -59,7 +57,7 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Loc
     <JsonLd
       data={[
         collectionPageJsonLd({ title, path: `${localizedPath(locale)}${archive ? `?archive=${archive}` : ""}` }),
-        itemListJsonLd(pagination.items.map((post) => ({ name: post.titleEn || post.slug, href: localizedPath(locale, `/${post.slug}`) })))
+        itemListJsonLd(postPage.data.map((post) => ({ name: post.titleEn || post.slug, href: localizedPath(locale, `/${post.slug}`) })))
       ]}
     />
     <Content
@@ -101,14 +99,18 @@ function ArticleListing({locale, archive, title, posts, pagination}: {
   locale: Locale;
   archive?: string;
   title: string;
-  posts: Awaited<ReturnType<typeof getPosts>>;
-  pagination: ReturnType<typeof paginateItems<Awaited<ReturnType<typeof getPosts>>[number]>>;
+  posts: Post[];
+  pagination: PaginatedResponse<Post>;
 }) {
   return <>
     <section className="section-heading"><h1 id="home-title">{title}</h1></section>
     <PostGrid posts={posts} locale={locale} />
-    <Pagination data={pagination} locale={locale} pathname={localizedPath(locale)} searchParams={{archive}} />
+    <Pagination data={pagination} itemPerPage={15} locale={locale} pathname={localizedPath(locale)} searchParams={{archive}} />
   </>;
+}
+
+function emptyPostPage(currentPage: number): PaginatedResponse<Post> {
+  return { currentPage, pageCount: 0, itemCount: 0, data: [] };
 }
 
 function archiveLabel(archive: string, locale: Locale) {

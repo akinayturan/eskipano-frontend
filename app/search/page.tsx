@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
-import { getPosts, plainText, primaryTitle } from "@/lib/api";
-import { paginateItems, pageFromParam } from "@/lib/pagination";
+import { searchPosts } from "@/lib/api";
+import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { languageAlternates } from "@/lib/locale";
 
@@ -26,24 +26,9 @@ type Props = {
 export default async function SearchPage({ searchParams }: Props) {
   const { q = "", page } = await searchParams;
   const requestedPage = pageFromParam(page);
-  const query = q.trim().toLocaleLowerCase("en-US");
-  const posts = await getPosts({ includeContent: true }).catch(() => []);
-  const results = query
-    ? posts.filter((post) => {
-      const haystack = [
-        primaryTitle(post),
-        post.titleTr,
-        post.titleEn,
-        post.titlePt,
-        plainText(post.contentEn || "", 500),
-        plainText(post.contentTr || "", 500),
-        plainText(post.contentPt || "", 500)
-      ].join(" ").toLocaleLowerCase("en-US");
-
-      return haystack.includes(query);
-    })
-    : [];
-  const pagination = paginateItems(results, requestedPage);
+  const query = q.trim();
+  const resultPage = await searchPosts({ query, languageCode: "en", page: requestedPage, itemPerPage: 15 })
+    .catch(() => ({ currentPage: requestedPage, pageCount: 0, itemCount: 0, data: [] }));
   const title = "Search | Arama | Busca";
   const breadcrumbs = [
     { name: "Home", href: "/" },
@@ -56,7 +41,7 @@ export default async function SearchPage({ searchParams }: Props) {
         data={[
           breadcrumbJsonLd(breadcrumbs),
           collectionPageJsonLd({ title, description: "Search Eski Pano posts.", path: q ? `/search?q=${encodeURIComponent(q)}` : "/search" }),
-          itemListJsonLd(pagination.items.map((post) => ({
+          itemListJsonLd(resultPage.data.map((post) => ({
             name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`
           })))
@@ -65,14 +50,14 @@ export default async function SearchPage({ searchParams }: Props) {
       <Breadcrumbs items={breadcrumbs} />
       <section className="section-heading">
         <h1>{title}</h1>
-        <p>{query ? `${results.length} results for "${q}" | "${q}" için ${results.length} sonuç` : "Type a word to search posts. | Yazılarda aramak istediğiniz kelimeyi yazın."}</p>
+        <p>{query ? `${resultPage.itemCount} results for "${q}"` : "Type a word to search posts."}</p>
       </section>
       <form className="search-form search-form-wide" action="/search">
         <input aria-label="Search" defaultValue={q} name="q" placeholder="Search posts" type="search" />
         <button type="submit">Search</button>
       </form>
-      <PostGrid posts={pagination.items} emptyMessage={query ? "No matching posts found. | Eşleşen yazı bulunamadı. | Nenhuma postagem correspondente encontrada." : "Start with a search term. | Bir arama kelimesiyle başlayın. | Comece com um termo de busca."} />
-      <Pagination data={pagination} pathname="/search" searchParams={{ q }} />
+      <PostGrid posts={resultPage.data} emptyMessage={query ? "No matching posts found." : "Start with a search term."} />
+      <Pagination data={resultPage} itemPerPage={15} pathname="/search" searchParams={{ q }} />
     </>
   );
 }

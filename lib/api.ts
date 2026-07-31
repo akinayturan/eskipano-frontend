@@ -84,7 +84,10 @@ export type Page = {
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:5088/api";
 const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 
-type PaginatedResponse<T> = {
+export type PaginatedResponse<T> = {
+  currentPage: number;
+  pageCount: number;
+  itemCount: number;
   data: T[];
 };
 
@@ -105,12 +108,24 @@ function unwrapList<T>(response: T[] | PaginatedResponse<T>) {
   return Array.isArray(response) ? response : response.data;
 }
 
-export function getPosts(params?: { category?: string; tag?: string; take?: number; includeContent?: boolean; page?: number; itemPerPage?: number }) {
+export type PostListParams = {
+  category?: string;
+  tag?: string;
+  take?: number;
+  includeContent?: boolean;
+  page?: number;
+  itemPerPage?: number;
+  archive?: string;
+  languageCode?: "en" | "tr" | "pt";
+};
+
+function postListQuery(params?: PostListParams, defaultItemPerPage = -1, summaryOnly = false) {
   const query = new URLSearchParams({
     publishedOnly: "true",
     postType: "post",
     includeContent: String(params?.includeContent ?? false),
-    itemPerPage: String(params?.itemPerPage ?? -1)
+    summaryOnly: String(summaryOnly),
+    itemPerPage: String(params?.itemPerPage ?? defaultItemPerPage)
   });
 
   if (params?.category) {
@@ -129,7 +144,33 @@ export function getPosts(params?: { category?: string; tag?: string; take?: numb
     query.set("page", String(params.page));
   }
 
-  return fetchJson<Post[] | PaginatedResponse<Post>>(`/posts?${query}`).then(unwrapList);
+  if (params?.archive) {
+    query.set("archive", params.archive);
+  }
+
+  if (params?.languageCode) {
+    query.set("languageCode", params.languageCode);
+  }
+
+  return query;
+}
+
+export function getPostPage(params?: PostListParams) {
+  return fetchJson<PaginatedResponse<Post>>(`/posts?${postListQuery(params, 15, true)}`);
+}
+
+export function getPosts(params?: PostListParams) {
+  return fetchJson<Post[] | PaginatedResponse<Post>>(`/posts?${postListQuery(params)}`).then(unwrapList);
+}
+
+export function searchPosts(params: { query: string; languageCode: "en" | "tr" | "pt"; page?: number; itemPerPage?: number }) {
+  const query = new URLSearchParams({
+    query: params.query,
+    languageCode: params.languageCode,
+    page: String(params.page ?? 1),
+    itemPerPage: String(params.itemPerPage ?? 15)
+  });
+  return fetchJson<PaginatedResponse<Post>>(`/posts/search?${query}`);
 }
 
 export function getPost(slug: string) {
