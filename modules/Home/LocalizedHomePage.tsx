@@ -40,15 +40,16 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Loc
     getPostPage({page: requestedPage, itemPerPage: 15, archive, languageCode: locale}).catch(() => emptyPostPage(requestedPage)),
     getCategories().catch(() => [])
   ]);
-  const title = archive ? archiveLabel(archive, locale) : locale === "tr" ? "Yeni Seçkiler" : locale === "pt" ? "Novas Seleções" : "New Selections";
   const managedContent = homePage ? localizedContent(homePage, locale) : "";
   const template = managedContent || '{{home_header}}\n{{categories}}\n{{articles limit="-1"}}';
-  const homeHeader = <HomeHeader locale={locale} title={homePage ? localizedTitle(homePage, locale) : fallbackMetadata[locale].title} />;
+  const pageTitle = homePage ? localizedTitle(homePage, locale) : fallbackMetadata[locale].title;
+  const archiveTitle = archive ? archiveLabel(archive, locale) : undefined;
+  const homeHeader = <HomeHeader locale={locale} title={pageTitle} />;
   const categoryStrip = <CategoryStrip locale={locale} categories={categories} />;
   const renderArticles = (attributes: Record<string, string>) => {
     const limit = Number(attributes.limit ?? -1);
     const posts = Number.isFinite(limit) && limit >= 0 ? postPage.data.slice(0, limit) : postPage.data;
-    return <ArticleListing locale={locale} archive={archive} title={title} posts={posts} pagination={postPage} />;
+    return <ArticleListing locale={locale} archive={archive} archiveTitle={archiveTitle} posts={posts} pagination={postPage} />;
   };
   const completeHome = <>{homeHeader}{categoryStrip}{renderArticles({limit: "-1"})}</>;
   const hasArticlesShortcode = hasShortcode(template, "articles") || hasShortcode(template, "artickles") || hasShortcode(template, "home");
@@ -56,7 +57,7 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Loc
   return <>
     <JsonLd
       data={[
-        collectionPageJsonLd({ title, path: `${localizedPath(locale)}${archive ? `?archive=${archive}` : ""}` }),
+        collectionPageJsonLd({ title: archiveTitle || pageTitle, path: `${localizedPath(locale)}${archive ? `?archive=${archive}` : ""}` }),
         itemListJsonLd(postPage.data.map((post) => ({ name: post.titleEn || post.slug, href: localizedPath(locale, `/${post.slug}`) })))
       ]}
     />
@@ -84,7 +85,7 @@ function HomeHeader({locale, title}: {locale: Locale; title: string}) {
 
   return <>
     <Breadcrumbs items={[]} />
-    <section className="masthead" aria-labelledby="home-title"><div className="masthead-copy"><div className="site-lines"><span>{hero[0]} {title}</span></div><p className="tagline">{hero[1]}</p></div></section>
+    <section className="masthead" aria-labelledby="home-title"><div className="masthead-copy"><div className="site-lines"><span aria-hidden="true">{hero[0]}</span><h1 id="home-title">{title}</h1></div><p className="tagline">{hero[1]}</p></div></section>
   </>;
 }
 
@@ -95,15 +96,15 @@ function CategoryStrip({locale, categories}: {
   return categories.length ? <nav className="category-strip" aria-label={text(locale, "categories")}>{categories.map((category) => <Link className="pill" href={localizedPath(locale, `/category/${category.slug}`)} key={category.id}>{localizedCategoryName(category, locale)}</Link>)}</nav> : null;
 }
 
-function ArticleListing({locale, archive, title, posts, pagination}: {
+function ArticleListing({locale, archive, archiveTitle, posts, pagination}: {
   locale: Locale;
   archive?: string;
-  title: string;
+  archiveTitle?: string;
   posts: Post[];
   pagination: PaginatedResponse<Post>;
 }) {
   return <>
-    <section className="section-heading"><h1 id="home-title">{title}</h1></section>
+    {archiveTitle ? <section className="section-heading"><h2>{archiveTitle}</h2></section> : null}
     <PostGrid posts={posts} locale={locale} />
     <Pagination data={pagination} itemPerPage={15} locale={locale} pathname={localizedPath(locale)} searchParams={{archive}} />
   </>;

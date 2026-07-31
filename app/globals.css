@@ -167,6 +167,13 @@ img {
   font-weight: 700;
 }
 
+.site-lines h1 {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 .masthead-actions {
   display: flex;
   flex-wrap: wrap;
