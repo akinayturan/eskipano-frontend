@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { getCategories, getPostArchives, getPostPage, getRecentPosts, seoMetadataFor } from "@/lib/api";
+import { getCategories, getDefaultWebsite, getPostArchives, getPostPage, getRecentPosts, mediaUrl, seoMetadataFor } from "@/lib/api";
 import { isLocale, languageAlternates, localeTag, localizedCategoryContent, localizedCategoryName, localizedPath, text } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
@@ -15,11 +15,16 @@ type Props = { params: Promise<{ locale: string; slug: string }>; searchParams?:
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params; if (!isLocale(locale)) return {};
-  const category = (await getCategories().catch(() => [])).find((item) => item.slug === slug);
+  const [categories, website] = await Promise.all([getCategories().catch(() => []), getDefaultWebsite().catch(() => null)]);
+  const category = categories.find((item) => item.slug === slug);
   const seo = category ? seoMetadataFor(category, locale) : undefined;
   const title = seo?.title || (category ? localizedCategoryName(category, locale) : text(locale, "categories"));
   const description = seo?.description || (category ? localizedCategoryContent(category, locale) : undefined);
   const alternates = languageAlternates(`/category/${slug}`, locale);
+  const socialImage = category?.featuredImage?.publicUrl
+    || website?.defaultSocialImageMediaFile?.publicUrl
+    || "/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png";
+  const socialImageUrl = mediaUrl(socialImage);
   return {
     title,
     description,
@@ -27,7 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     robots: seo?.robots ? {
       index: !seo.robots.startsWith("noindex"),
       follow: !seo.robots.endsWith("nofollow")
-    } : undefined
+    } : undefined,
+    openGraph: { title, description, type: "website", url: localizedPath(locale, `/category/${slug}`), images: [{ url: socialImageUrl, alt: title }] },
+    twitter: { card: "summary_large_image", title, description, images: [{ url: socialImageUrl, alt: title }] }
   };
 }
 export default async function LocalizedCategoryPage({ params, searchParams }: Props) {

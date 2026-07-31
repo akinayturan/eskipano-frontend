@@ -23,7 +23,19 @@ export type Category = {
   contentTr?: string | null;
   contentEn?: string | null;
   contentPt?: string | null;
+  featuredImageId?: number | null;
+  featuredImage?: MediaFile | null;
   seoMetadata?: SeoMetadata[];
+};
+
+export type Website = {
+  id: number;
+  name: string;
+  slug: string;
+  domain: string;
+  defaultLanguageCode: string;
+  defaultSocialImageMediaFileId?: number | null;
+  defaultSocialImageMediaFile?: MediaFile | null;
 };
 
 export type Tag = {
@@ -208,6 +220,10 @@ export function getPage(slug: string) {
 
 export function getCategories() {
   return fetchJson<Category[]>("/taxonomy/categories");
+}
+
+export function getDefaultWebsite() {
+  return fetchJson<Website>("/websites/default");
 }
 
 export function getTags() {

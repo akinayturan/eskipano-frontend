@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
-import { categoryName, getCategories, getPostArchives, getPostPage, getRecentPosts, seoMetadataFor } from "@/lib/api";
+import { categoryName, getCategories, getDefaultWebsite, getPostArchives, getPostPage, getRecentPosts, mediaUrl, seoMetadataFor } from "@/lib/api";
 import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 import { languageAlternates } from "@/lib/locale";
@@ -18,12 +18,16 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const categories = await getCategories().catch(() => []);
+  const [categories, website] = await Promise.all([getCategories().catch(() => []), getDefaultWebsite().catch(() => null)]);
   const category = categories.find((item) => item.slug === slug);
   const seo = category ? seoMetadataFor(category, "en") : undefined;
   const title = seo?.title || (category ? categoryName(category) : "Category");
   const description = seo?.description || category?.contentEn || undefined;
   const alternates = languageAlternates(`/category/${slug}`);
+  const socialImage = category?.featuredImage?.publicUrl
+    || website?.defaultSocialImageMediaFile?.publicUrl
+    || "/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png";
+  const socialImageUrl = mediaUrl(socialImage);
 
   return {
     title,
@@ -37,8 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "website",
-      url: `/category/${slug}`
-    }
+      url: `/category/${slug}`,
+      images: [{ url: socialImageUrl, alt: title }]
+    },
+    twitter: { card: "summary_large_image", title, description, images: [{ url: socialImageUrl, alt: title }] }
   };
 }
 
