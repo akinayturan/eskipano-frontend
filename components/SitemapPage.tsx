@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Content, hasShortcode } from "@/components/Content";
 import { getCategories, getPage, getPages, getPosts } from "@/lib/api";
-import { localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
+import { localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
 
 const fallbackTitle: Record<Locale, string> = {
@@ -31,7 +31,7 @@ export async function SitemapPage({ locale }: { locale: Locale }) {
 
   return (
     <article className="article page-article">
-      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: schemaDescription, path })]} />
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: schemaDescription, path, language: localeTag(locale) })]} />
       <Breadcrumbs items={breadcrumbs} />
       <h1>{title}</h1>
       {description ? <Content className="article-content wp-page-content page-article-content" html={description} shortcodes={{ Sitemap: sitemapSections }} /> : sitemapSections}

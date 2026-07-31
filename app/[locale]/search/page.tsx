@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { searchPosts } from "@/lib/api";
-import { isLocale, languageAlternates, localizedPath, text } from "@/lib/locale";
+import { isLocale, languageAlternates, localeTag, localizedPath, text } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
 
@@ -26,5 +26,5 @@ export default async function LocalizedSearchPage({ params, searchParams }: Prop
   const title = text(locale, "search");
   const path = localizedPath(locale, "/search");
   const breadcrumbs = [{ name: text(locale, "home"), href: localizedPath(locale) }, { name: title, href: q ? `${path}?q=${encodeURIComponent(q)}` : path }];
-  return <><JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, path })]} /><Breadcrumbs items={breadcrumbs} /><section className="section-heading"><h1>{title}</h1>{query ? <p>{resultPage.itemCount} {locale === "tr" ? "sonuç" : locale === "pt" ? "resultados" : "results"}</p> : null}</section><form className="search-form search-form-wide" action={path}><input aria-label={title} defaultValue={q} name="q" placeholder={text(locale, "searchPlaceholder")} type="search" /><button type="submit">{title}</button></form><PostGrid posts={resultPage.data} locale={locale} emptyMessage={query ? text(locale, "noPosts") : text(locale, "searchPlaceholder")} /><Pagination data={resultPage} itemPerPage={15} locale={locale} pathname={path} searchParams={{ q }} /></>;
+  return <><JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, path, language: localeTag(locale) })]} /><Breadcrumbs items={breadcrumbs} /><section className="section-heading"><h1>{title}</h1>{query ? <p>{resultPage.itemCount} {locale === "tr" ? "sonuç" : locale === "pt" ? "resultados" : "results"}</p> : null}</section><form className="search-form search-form-wide" action={path}><input aria-label={title} defaultValue={q} name="q" placeholder={text(locale, "searchPlaceholder")} type="search" /><button type="submit">{title}</button></form><PostGrid posts={resultPage.data} locale={locale} emptyMessage={query ? text(locale, "noPosts") : text(locale, "searchPlaceholder")} /><Pagination data={resultPage} itemPerPage={15} locale={locale} pathname={path} searchParams={{ q }} /></>;
 }

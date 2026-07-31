@@ -6,7 +6,7 @@ import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { getCategories, getPostArchives, getPostPage, getRecentPosts, seoMetadataFor } from "@/lib/api";
-import { isLocale, languageAlternates, localizedCategoryContent, localizedCategoryName, localizedPath, text } from "@/lib/locale";
+import { isLocale, languageAlternates, localeTag, localizedCategoryContent, localizedCategoryName, localizedPath, text } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, JsonLd } from "@/lib/seo";
 
@@ -37,5 +37,5 @@ export default async function LocalizedCategoryPage({ params, searchParams }: Pr
   const category = categories.find((item) => item.slug === slug); const title = category ? localizedCategoryName(category, locale) : text(locale, "categories");
   const breadcrumbs = [{ name: text(locale, "home"), href: localizedPath(locale) }, { name: title, href: localizedPath(locale, `/category/${slug}`) }];
   const content = category ? localizedCategoryContent(category, locale) : "";
-  return <><JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, description: content, path: localizedPath(locale, `/category/${slug}`) })]} /><Breadcrumbs items={breadcrumbs} /><section className="section-heading"><h1>{title}</h1>{content ? <p>{content}</p> : null}</section><div className="content-with-sidebar"><div><Link className="pill" href={localizedPath(locale)}>{text(locale, "allPosts")}</Link><PostGrid posts={postPage.data} compact locale={locale} /><Pagination data={postPage} itemPerPage={15} locale={locale} pathname={localizedPath(locale, `/category/${slug}`)} /></div><SiteSidebar posts={recentPosts} categories={categories} archives={archives} locale={locale} /></div></>;
+  return <><JsonLd data={[breadcrumbJsonLd(breadcrumbs), collectionPageJsonLd({ title, description: content, path: localizedPath(locale, `/category/${slug}`), language: localeTag(locale) })]} /><Breadcrumbs items={breadcrumbs} /><section className="section-heading"><h1>{title}</h1>{content ? <p>{content}</p> : null}</section><div className="content-with-sidebar"><div><Link className="pill" href={localizedPath(locale)}>{text(locale, "allPosts")}</Link><PostGrid posts={postPage.data} compact locale={locale} /><Pagination data={postPage} itemPerPage={15} locale={locale} pathname={localizedPath(locale, `/category/${slug}`)} /></div><SiteSidebar posts={recentPosts} categories={categories} archives={archives} locale={locale} /></div></>;
 }

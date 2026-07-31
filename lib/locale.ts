@@ -4,11 +4,11 @@ import { contentParts, subtitleParts, titleParts, type Category, type Page, type
 export const locales = ["en", "tr", "pt"] as const;
 export type Locale = (typeof locales)[number];
 
-const languageTags: Record<Locale, string> = {
+const languageTags = {
   en: "en",
   tr: "tr",
   pt: "pt-BR"
-};
+} as const satisfies Record<Locale, string>;
 
 const labels: Record<Locale, Record<string, string>> = {
   en: {

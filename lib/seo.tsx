@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://eskipano.com").replace(/\/$/, "");
 export const SITE_NAME = "Eski Pano";
+export type SchemaLanguage = "en" | "tr" | "pt-BR";
 
 export type BreadcrumbItem = {
   name: string;
@@ -72,11 +73,13 @@ export function websiteJsonLd() {
 export function webPageJsonLd({
   title,
   description,
-  path
+  path,
+  language = "en"
 }: {
   title: string;
   description?: string | null;
   path: string;
+  language?: SchemaLanguage;
 }) {
   return {
     "@context": "https://schema.org",
@@ -89,21 +92,23 @@ export function webPageJsonLd({
       name: SITE_NAME,
       url: SITE_URL
     },
-    inLanguage: ["en", "tr", "pt-BR"]
+    inLanguage: language
   };
 }
 
 export function collectionPageJsonLd({
   title,
   description,
-  path
+  path,
+  language = "en"
 }: {
   title: string;
   description?: string | null;
   path: string;
+  language?: SchemaLanguage;
 }) {
   return {
-    ...webPageJsonLd({ title, description, path }),
+    ...webPageJsonLd({ title, description, path, language }),
     "@type": "CollectionPage"
   };
 }
@@ -115,7 +120,8 @@ export function blogPostingJsonLd({
   image,
   datePublished,
   keywords,
-  articleBody
+  articleBody,
+  language = "en"
 }: {
   title: string;
   description?: string | null;
@@ -124,6 +130,7 @@ export function blogPostingJsonLd({
   datePublished?: string | null;
   keywords?: string[];
   articleBody?: string;
+  language?: SchemaLanguage;
 }) {
   return {
     "@context": "https://schema.org",
@@ -149,7 +156,7 @@ export function blogPostingJsonLd({
     },
     keywords: keywords?.length ? keywords.join(", ") : undefined,
     articleBody,
-    inLanguage: ["en", "tr", "pt-BR"]
+    inLanguage: language
   };
 }
 

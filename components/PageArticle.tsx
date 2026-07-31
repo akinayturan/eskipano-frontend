@@ -1,6 +1,6 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { seoMetadataFor, type Page } from "@/lib/api";
-import { localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
+import { localeTag, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { breadcrumbJsonLd, JsonLd, webPageJsonLd } from "@/lib/seo";
 
 type Props = {
@@ -19,7 +19,7 @@ export function PageArticle({ page, fallbackTitle, locale = "en" }: Props) {
 
   return (
     <article className="article page-article">
-      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: seoMetadataFor(page, locale)?.description || page.excerpt, path: localizedPath(locale, `/${page.slug}`) })]} />
+      <JsonLd data={[breadcrumbJsonLd(breadcrumbs), webPageJsonLd({ title, description: seoMetadataFor(page, locale)?.description || page.excerpt, path: localizedPath(locale, `/${page.slug}`), language: localeTag(locale) })]} />
       <Breadcrumbs items={breadcrumbs} />
       <h1>{title}</h1>
 

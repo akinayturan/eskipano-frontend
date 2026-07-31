@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { contentParts, mediaUrl, plainText, primaryTitle, seoMetadataFor, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
-import { languageAlternates, localizedCategoryName, localizedContent, localizedPath, localizedSubtitle, localizedTitle, text, type Locale } from "@/lib/locale";
+import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedSubtitle, localizedTitle, text, type Locale } from "@/lib/locale";
 import { blogPostingJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
 export function buildPostMetadata(post: Post, locale: Locale = "en"): Metadata {
@@ -68,7 +68,8 @@ export function PostArticle({ post, posts, categories, adjacent, archives, local
               image,
               datePublished: post.publishedAt,
               keywords: post.tags.map((tag) => tag.name),
-              articleBody: plainText(content, 5000)
+              articleBody: plainText(content, 5000),
+              language: localeTag(locale)
             })
           ]}
         />

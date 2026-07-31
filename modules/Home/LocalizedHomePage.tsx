@@ -5,7 +5,7 @@ import { Content, hasShortcode } from "@/components/Content";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { getCategories, getPage, getPostPage, plainText, seoMetadataFor, type PaginatedResponse, type Post } from "@/lib/api";
-import { languageAlternates, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
+import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
 import { collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
@@ -57,7 +57,7 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Loc
   return <>
     <JsonLd
       data={[
-        collectionPageJsonLd({ title: archiveTitle || pageTitle, path: `${localizedPath(locale)}${archive ? `?archive=${archive}` : ""}` }),
+        collectionPageJsonLd({ title: archiveTitle || pageTitle, path: `${localizedPath(locale)}${archive ? `?archive=${archive}` : ""}`, language: localeTag(locale) }),
         itemListJsonLd(postPage.data.map((post) => ({ name: post.titleEn || post.slug, href: localizedPath(locale, `/${post.slug}`) })))
       ]}
     />
