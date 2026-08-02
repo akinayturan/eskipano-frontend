@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Content, hasShortcode } from "@/components/Content";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
-import { getCategories, getPage, getPostPage, plainText, seoMetadataFor, type PaginatedResponse, type Post } from "@/lib/api";
+import { getCategories, getDefaultWebsite, getPage, getPostPage, mediaUrl, plainText, seoMetadataFor, type PaginatedResponse, type Post } from "@/lib/api";
 import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
 import { collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
@@ -15,21 +15,56 @@ const fallbackMetadata: Record<Locale, {title: string; description: string}> = {
   pt: {title: "Histórias Retro, Históricas e Vintage", description: "O Eski Pano explora a beleza do passado com histórias retrô, históricas e vintage."}
 };
 
+const openGraphLocales: Record<Locale, string> = {
+  en: "en_US",
+  tr: "tr_TR",
+  pt: "pt_BR"
+};
+
+const fallbackSocialImage = "/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png";
+
 export async function getHomePageMetadata(locale: Locale): Promise<Metadata> {
-  const page = await getPage("home").catch(() => null);
+  const [page, website] = await Promise.all([
+    getPage("home").catch(() => null),
+    getDefaultWebsite().catch(() => null)
+  ]);
   const fallback = fallbackMetadata[locale];
   const seo = page ? seoMetadataFor(page, locale) : null;
   const content = page ? localizedContent(page, locale).replace(/\{\{[^}]+\}\}/g, "") : "";
   const alternates = languageAlternates("/", locale);
+  const title = seo?.title || (page ? localizedTitle(page, locale) : fallback.title);
+  const description = seo?.description || plainText(content, 155) || fallback.description;
+  const canonical = seo?.canonicalPath || localizedPath(locale);
+  const socialImage = seo?.imageMediaFile?.publicUrl
+    || page?.featuredImage?.publicUrl
+    || website?.defaultSocialImageMediaFile?.publicUrl
+    || fallbackSocialImage;
+  const socialImageUrl = mediaUrl(socialImage);
 
   return {
-    title: seo?.title || (page ? localizedTitle(page, locale) : fallback.title),
-    description: seo?.description || plainText(content, 155) || fallback.description,
-    alternates: {...alternates, canonical: seo?.canonicalPath || alternates.canonical},
+    title,
+    description,
+    alternates: {...alternates, canonical},
     robots: seo?.robots ? {
       index: !seo.robots.startsWith("noindex"),
       follow: !seo.robots.endsWith("nofollow")
-    } : undefined
+    } : undefined,
+    openGraph: {
+      type: "website",
+      siteName: "Eski Pano",
+      title,
+      description,
+      url: canonical,
+      locale: openGraphLocales[locale],
+      alternateLocale: Object.values(openGraphLocales).filter((value) => value !== openGraphLocales[locale]),
+      images: [{ url: socialImageUrl, alt: title }]
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [{ url: socialImageUrl, alt: title }]
+    }
   };
 }
 
