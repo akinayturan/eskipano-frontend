@@ -342,7 +342,11 @@ export function plainText(html: string, limit = 160) {
 
 export function seoMetadataFor(entry: { seoMetadata?: SeoMetadata[] }, locale: "en" | "tr" | "pt") {
   const metadata = entry.seoMetadata || [];
-  return metadata.find((item) => item.languageCode === locale)
+  return seoMetadataForLocale(entry, locale)
     || metadata.find((item) => item.languageCode === "en")
     || metadata[0];
+}
+
+export function seoMetadataForLocale(entry: { seoMetadata?: SeoMetadata[] }, locale: "en" | "tr" | "pt") {
+  return (entry.seoMetadata || []).find((item) => item.languageCode === locale);
 }

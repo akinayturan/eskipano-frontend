@@ -4,7 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Content, hasShortcode } from "@/components/Content";
 import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
-import { getCategories, getDefaultWebsite, getPage, getPostPage, mediaUrl, plainText, seoMetadataFor, type PaginatedResponse, type Post } from "@/lib/api";
+import { getCategories, getDefaultWebsite, getPage, getPostPage, mediaUrl, plainText, seoMetadataForLocale, type PaginatedResponse, type Post } from "@/lib/api";
 import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
 import { collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
@@ -29,7 +29,7 @@ export async function getHomePageMetadata(locale: Locale): Promise<Metadata> {
     getDefaultWebsite().catch(() => null)
   ]);
   const fallback = fallbackMetadata[locale];
-  const seo = page ? seoMetadataFor(page, locale) : null;
+  const seo = page ? seoMetadataForLocale(page, locale) : null;
   const content = page ? localizedContent(page, locale).replace(/\{\{[^}]+\}\}/g, "") : "";
   const alternates = languageAlternates("/", locale);
   const title = seo?.title || (page ? localizedTitle(page, locale) : fallback.title);
