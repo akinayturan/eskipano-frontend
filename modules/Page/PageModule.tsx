@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageArticle } from "@/components/PageArticle";
-import { mediaUrl, plainText, primaryTitle, seoMetadataForLocale, type Page } from "@/lib/api";
+import { getDefaultWebsite, mediaUrl, plainText, primaryTitle, seoMetadataForLocale, type Page } from "@/lib/api";
 import { languageAlternates, localizedContent, localizedPath, localizedTitle, type Locale } from "@/lib/locale";
 
 const openGraphLocales: Record<Locale, string> = {
@@ -9,14 +9,17 @@ const openGraphLocales: Record<Locale, string> = {
   pt: "pt_BR"
 };
 
-export function getPageModuleMetadata(page: Page, locale: Locale = "en"): Metadata {
+export async function getPageModuleMetadata(page: Page, locale: Locale = "en"): Promise<Metadata> {
   const seo = seoMetadataForLocale(page, locale);
   const title = seo?.title || localizedTitle(page, locale);
   const description = seo?.description || plainText(localizedContent(page, locale), 155);
   const alternates = languageAlternates(`/${page.slug}`, locale);
   const canonical = localizedPath(locale, `/${page.slug}`);
   const seoImage = seo?.imageMediaFile?.publicUrl;
-  const image = seoImage ? mediaUrl(seoImage) : page.featuredImage?.publicUrl ? mediaUrl(page.featuredImage.publicUrl) : undefined;
+  const pageImage = seoImage || page.featuredImage?.publicUrl;
+  const website = pageImage ? null : await getDefaultWebsite().catch(() => null);
+  const imagePath = pageImage || website?.defaultSocialImageMediaFile?.publicUrl;
+  const image = imagePath ? mediaUrl(imagePath) : undefined;
 
   return {
     title,
