@@ -86,7 +86,6 @@ export type Page = {
   contentTr?: string | null;
   contentEn?: string | null;
   contentPt?: string | null;
-  excerpt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
   seoMetadata?: SeoMetadata[];

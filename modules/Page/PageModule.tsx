@@ -6,7 +6,7 @@ import { languageAlternates, localizedContent, localizedTitle, type Locale } fro
 export function getPageModuleMetadata(page: Page, locale: Locale = "en"): Metadata {
   const seo = seoMetadataFor(page, locale);
   const title = seo?.title || localizedTitle(page, locale);
-  const description = seo?.description || page.excerpt || plainText(localizedContent(page, locale), 155);
+  const description = seo?.description || plainText(localizedContent(page, locale), 155);
   const alternates = languageAlternates(`/${page.slug}`, locale);
 
   return {
