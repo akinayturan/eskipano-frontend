@@ -102,6 +102,13 @@ export type PaginatedResponse<T> = {
   data: T[];
 };
 
+type Language = {
+  id: number;
+  language_code: string;
+};
+
+export type LanguageMessages = Record<string, string>;
+
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
@@ -223,6 +230,18 @@ export function getCategories() {
 
 export function getDefaultWebsite() {
   return fetchJson<Website>("/websites/default");
+}
+
+export async function getLanguageMessages(locale: "en" | "tr" | "pt"): Promise<LanguageMessages> {
+  const languages = await fetchJson<PaginatedResponse<Language>>("/language?itemPerPage=-1");
+  const language = languages.data.find((item) => {
+    const code = item.language_code.toLowerCase();
+    return code === locale || (locale === "pt" && code.startsWith("pt"));
+  });
+
+  return language
+    ? fetchJson<LanguageMessages>(`/language/${language.id}/messages.json`)
+    : {};
 }
 
 export function getTags() {

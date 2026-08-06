@@ -1,8 +1,10 @@
 import Link from 'next/link';
-import {type Category, type Post, type PostArchive} from '@/lib/api';
+import {getLanguageMessages, type Category, type LanguageMessages, type Post, type PostArchive} from '@/lib/api';
 import { localizedCategoryName, localizedPath, localizedTitle, text, type Locale } from '@/lib/locale';
 
-export function SiteSidebar({ posts, categories, archives = [], locale = "en" }: { posts: Post[]; categories: Category[]; archives?: PostArchive[]; locale?: Locale }) {
+export async function SiteSidebar({ posts, categories, archives = [], locale = "en" }: { posts: Post[]; categories: Category[]; archives?: PostArchive[]; locale?: Locale }) {
+  const messages = await getLanguageMessages(locale).catch((): LanguageMessages => ({}));
+  const disclosure = messages.SIDEBAR_DISCLOSURE || text(locale, "sidebarDisclosure");
 
   return (
     <aside className="site-sidebar" aria-label="Yan menü">
@@ -67,9 +69,7 @@ export function SiteSidebar({ posts, categories, archives = [], locale = "en" }:
         </section>
 
       <section className="sidebar-widget sidebar-note">
-        <p>
-          Eski Pano content is shared for general information and cultural archive purposes. | Eski Pano içerikleri genel bilgilendirme ve kültürel arşiv amacı taşır. | O conteúdo do Eski Pano tem fins informativos e de arquivo cultural.
-        </p>
+        <p>{disclosure}</p>
       </section>
 
     </aside>
