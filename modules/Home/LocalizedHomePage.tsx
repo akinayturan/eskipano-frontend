@@ -5,25 +5,19 @@ import { Content, hasShortcode } from "@/components/Content";
 import Pagination from "@/components/Pagination";
 import { HomePostList } from "./HomePostList";
 import { getCategories, getDefaultWebsite, getPage, getPostPage, mediaUrl, plainText, seoMetadataForLocale, type PaginatedResponse, type Post } from "@/lib/api";
-import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
-import { pageFromParam } from "@/lib/pagination";
+import { openGraphLocales, languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
+import { checkPage, listingPath, pageFromParam, type ListingQuery } from "@/lib/pagination";
 import { collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
 
 const fallbackMetadata: Record<Locale, {title: string; description: string}> = {
-  en: {title: "Retro, History & Vintage Stories", description: "Eski Pano publishes retro, history, and vintage stories in English, Turkish, and Brazilian Portuguese."},
+  en: {title: "Retro, History & Vintage Stories", description: "Eski Pano publishes retro, history, and vintage stories in English, Turkish, and European Portuguese."},
   tr: {title: "Retro, Tarih ve Nostaljik Hikayeler", description: "Eski Pano geçmişin güzelliğini retro, tarih ve nostaljik hikayelerle keşfeder."},
   pt: {title: "Histórias Retro, Históricas e Vintage", description: "O Eski Pano explora a beleza do passado com histórias retrô, históricas e vintage."}
 };
 
-const openGraphLocales: Record<Locale, string> = {
-  en: "en_US",
-  tr: "tr_TR",
-  pt: "pt_BR"
-};
-
 const fallbackSocialImage = "/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png";
 
-export async function getHomePageMetadata(locale: Locale): Promise<Metadata> {
+export async function getHomePageMetadata(locale: Locale, query: ListingQuery = {}): Promise<Metadata> {
   const [page, website] = await Promise.all([
     getPage("home").catch(() => null),
     getDefaultWebsite().catch(() => null)
@@ -31,10 +25,11 @@ export async function getHomePageMetadata(locale: Locale): Promise<Metadata> {
   const fallback = fallbackMetadata[locale];
   const seo = page ? seoMetadataForLocale(page, locale) : null;
   const content = page ? localizedContent(page, locale).replace(/\{\{[^}]+\}\}/g, "") : "";
-  const alternates = languageAlternates("/", locale);
+  const path = listingPath("/", query);
+  const alternates = languageAlternates(path, locale);
   const title = seo?.title || (page ? localizedTitle(page, locale) : fallback.title);
   const description = seo?.description || plainText(content, 155) || fallback.description;
-  const canonical = seo?.canonicalPath || localizedPath(locale);
+  const canonical = path === "/" && seo?.canonicalPath || localizedPath(locale, path);
   const socialImage = seo?.imageMediaFile?.publicUrl
     || page?.featuredImage?.publicUrl
     || website?.defaultSocialImageMediaFile?.publicUrl
@@ -69,12 +64,14 @@ export async function getHomePageMetadata(locale: Locale): Promise<Metadata> {
 }
 
 export async function LocalizedHomePage({ locale, archive, page }: { locale: Locale; archive?: string; page?: string }) {
+  const path = listingPath("/", { archive, page });
   const requestedPage = pageFromParam(page);
   const [homePage, postPage, categories] = await Promise.all([
     getPage("home").catch(() => null),
-    getPostPage({page: requestedPage, itemPerPage: 15, archive, languageCode: locale}).catch(() => emptyPostPage(requestedPage)),
+    getPostPage({page: requestedPage, itemPerPage: 15, archive, languageCode: locale}),
     getCategories().catch(() => [])
   ]);
+  checkPage(requestedPage, postPage);
   const managedContent = homePage ? localizedContent(homePage, locale) : "";
   const template = managedContent || '{{home_header}}\n{{categories}}\n{{articles limit="-1"}}';
   const pageTitle = homePage ? localizedTitle(homePage, locale) : fallbackMetadata[locale].title;
@@ -92,7 +89,7 @@ export async function LocalizedHomePage({ locale, archive, page }: { locale: Loc
   return <>
     <JsonLd
       data={[
-        collectionPageJsonLd({ title: archiveTitle || pageTitle, path: `${localizedPath(locale)}${archive ? `?archive=${archive}` : ""}`, language: localeTag(locale) }),
+        collectionPageJsonLd({ title: archiveTitle || pageTitle, path: localizedPath(locale, path), language: localeTag(locale) }),
         itemListJsonLd(postPage.data.map((post) => ({ name: post.titleEn || post.slug, href: localizedPath(locale, `/${post.slug}`) })))
       ]}
     />
@@ -145,13 +142,9 @@ function ArticleListing({locale, archive, archiveTitle, posts, pagination}: {
   </>;
 }
 
-function emptyPostPage(currentPage: number): PaginatedResponse<Post> {
-  return { currentPage, pageCount: 0, itemCount: 0, data: [] };
-}
-
 function archiveLabel(archive: string, locale: Locale) {
   const [year, month] = archive.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, 1));
-  const language = locale === "tr" ? "tr-TR" : locale === "pt" ? "pt-BR" : "en-US";
+  const language = locale === "tr" ? "tr-TR" : locale === "pt" ? "pt-PT" : "en-US";
   return new Intl.DateTimeFormat(language, {month: "long", year: "numeric", timeZone: "UTC"}).format(date);
 }

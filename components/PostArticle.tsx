@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { contentParts, mediaUrl, plainText, primaryTitle, seoMetadataFor, type AdjacentPosts, type Category, type Post, type PostArchive } from "@/lib/api";
-import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedSubtitle, localizedTitle, text, type Locale } from "@/lib/locale";
+import { openGraphLocales, languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedSubtitle, localizedTitle, text, type Locale } from "@/lib/locale";
 import { blogPostingJsonLd, breadcrumbJsonLd, JsonLd } from "@/lib/seo";
 
 export function buildPostMetadata(post: Post, locale: Locale = "en"): Metadata {
@@ -26,6 +26,7 @@ export function buildPostMetadata(post: Post, locale: Locale = "en"): Metadata {
     },
     robots: robotsMetadata(seo?.robots),
     openGraph: {
+      locale: openGraphLocales[locale],
       title,
       description,
       url: seo?.canonicalPath || path,
@@ -130,7 +131,7 @@ function LanguageContent({ content, subtitle, locale }: { content: string; subti
   const flags: Record<Locale, string> = { en: "🇬🇧", tr: "🇹🇷", pt: "🇵🇹" };
   return (
     <div className="article-languages">
-      <section className="language-section" lang={locale === "pt" ? "pt-BR" : locale}>
+      <section className="language-section" lang={locale === "pt" ? "pt-PT" : locale}>
         {subtitle ? <h2 className="language-heading"><span>{flags[locale]}</span> {subtitle}</h2> : null}
         <div className="article-content post-article-content" dangerouslySetInnerHTML={{ __html: normalizeArticleHeadings(content) }} />
       </section>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://eskipano.com").replace(/\/$/, "");
 export const SITE_NAME = "Eski Pano";
-export type SchemaLanguage = "en" | "tr" | "pt-BR";
+export type SchemaLanguage = "en" | "tr" | "pt-PT";
 
 export type BreadcrumbItem = {
   name: string;
@@ -61,7 +61,7 @@ export function websiteJsonLd() {
     "@type": "WebSite",
     name: SITE_NAME,
     url: SITE_URL,
-    inLanguage: ["en", "tr", "pt-BR"],
+    inLanguage: ["en", "tr", "pt-PT"],
     potentialAction: {
       "@type": "SearchAction",
       target: `${SITE_URL}/search?q={search_term_string}`,

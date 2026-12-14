@@ -7,7 +7,7 @@ export type Locale = (typeof locales)[number];
 const languageTags = {
   en: "en",
   tr: "tr",
-  pt: "pt-BR"
+  pt: "pt-PT"
 } as const satisfies Record<Locale, string>;
 
 const labels: Record<Locale, Record<string, string>> = {
@@ -26,10 +26,12 @@ const labels: Record<Locale, Record<string, string>> = {
   pt: {
     home: "Início", pages: "Páginas", categories: "Categorias", tags: "Tags", search: "Buscar", allPosts: "Todas as postagens", posts: "Postagens",
     recentPosts: "Postagens recentes", archives: "Arquivos", first: "Primeira", previous: "Anterior", next: "Próximo", last: "Última", pagination: "Paginação", sitemap: "Mapa do site",
-    language: "Português (Brasil)", noPosts: "Nenhuma postagem encontrada.", searchPlaceholder: "Pesquisar postagens", privacyPolicy: "Política de Privacidade", termsOfUse: "Termos de Uso", aboutUs: "Sobre Nós", contact: "Contato", sitemapLatestPosts: "As 200 postagens publicadas mais recentes estão listadas aqui. O índice completo está disponível em",
+    language: "Português (Portugal)", noPosts: "Nenhuma postagem encontrada.", searchPlaceholder: "Pesquisar postagens", privacyPolicy: "Política de Privacidade", termsOfUse: "Termos de Uso", aboutUs: "Sobre Nós", contact: "Contato", sitemapLatestPosts: "As 200 postagens publicadas mais recentes estão listadas aqui. O índice completo está disponível em",
     sidebarDisclosure: "O conteúdo do Eski Pano tem fins informativos e de arquivo cultural. Ferramentas de inteligência artificial também são utilizadas na produção de conteúdos e imagens."
   }
 };
+
+export const openGraphLocales = { en: "en_US", tr: "tr_TR", pt: "pt_PT" } as const;
 
 export function isLocale(value: string): value is Locale {
   return locales.includes(value as Locale);
@@ -44,6 +46,7 @@ export function text(locale: Locale, key: keyof (typeof labels)["en"]) {
 }
 
 export function localizedPath(locale: Locale, path = "/") {
+  if (path.startsWith("/?")) return locale === "en" ? path : `/${locale}${path.slice(1)}`;
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return locale === "en" ? normalized : `/${locale}${normalized === "/" ? "" : normalized}`;
 }
@@ -87,7 +90,7 @@ export function languageAlternates(path: string, locale: Locale = "en"): NonNull
     languages: {
       en: localizedPath("en", path),
       tr: localizedPath("tr", path),
-      "pt-BR": localizedPath("pt", path),
+      "pt-PT": localizedPath("pt", path),
       "x-default": localizedPath("en", path)
     }
   };

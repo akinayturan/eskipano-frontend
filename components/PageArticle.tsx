@@ -25,7 +25,7 @@ export function PageArticle({ page, fallbackTitle, locale = "en" }: Props) {
 
       {content ? (
         <div className="article-languages">
-          <section className="language-section" lang={locale === "pt" ? "pt-BR" : locale}>
+          <section className="language-section" lang={locale === "pt" ? "pt-PT" : locale}>
             <div className="article-content wp-page-content page-article-content" dangerouslySetInnerHTML={{ __html: normalizePageContent(content) }} />
           </section>
         </div>

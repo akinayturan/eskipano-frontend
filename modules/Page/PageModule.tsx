@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
 import { PageArticle } from "@/components/PageArticle";
 import { getDefaultWebsite, mediaUrl, plainText, primaryTitle, seoMetadataForLocale, type Page } from "@/lib/api";
-import { languageAlternates, localizedContent, localizedPath, localizedTitle, type Locale } from "@/lib/locale";
-
-const openGraphLocales: Record<Locale, string> = {
-  en: "en_US",
-  tr: "tr_TR",
-  pt: "pt_BR"
-};
+import { openGraphLocales, languageAlternates, localizedContent, localizedPath, localizedTitle, type Locale } from "@/lib/locale";
 
 export async function getPageModuleMetadata(page: Page, locale: Locale = "en"): Promise<Metadata> {
   const seo = seoMetadataForLocale(page, locale);

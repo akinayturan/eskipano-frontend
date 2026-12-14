@@ -78,6 +78,6 @@ export async function SiteSidebar({ posts, categories, archives = [], locale = "
 
 function archiveLabel(archive: PostArchive, locale: Locale) {
   const date = new Date(Date.UTC(archive.year, archive.month - 1, 1));
-  const formatLocale = locale === "pt" ? "pt-BR" : locale === "tr" ? "tr-TR" : "en-US";
+  const formatLocale = locale === "pt" ? "pt-PT" : locale === "tr" ? "tr-TR" : "en-US";
   return `${new Intl.DateTimeFormat(formatLocale, { month: "long", year: "numeric", timeZone: "UTC" }).format(date)} (${archive.count})`;
 }

@@ -5,9 +5,9 @@ import Pagination from "@/components/Pagination";
 import { PostGrid } from "@/components/PostGrid";
 import { SiteSidebar } from "@/components/SiteSidebar";
 import { categoryName, getCategories, getDefaultWebsite, getPostArchives, getPostPage, getRecentPosts, mediaUrl, seoMetadataFor } from "@/lib/api";
-import { pageFromParam } from "@/lib/pagination";
+import { checkPage, listingPath, pageFromParam } from "@/lib/pagination";
 import { breadcrumbJsonLd, collectionPageJsonLd, itemListJsonLd, JsonLd } from "@/lib/seo";
-import { languageAlternates } from "@/lib/locale";
+import { openGraphLocales, languageAlternates, localizedPath } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -16,14 +16,17 @@ type Props = {
   searchParams?: Promise<{ page?: string }>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [categories, website] = await Promise.all([getCategories().catch(() => []), getDefaultWebsite().catch(() => null)]);
   const category = categories.find((item) => item.slug === slug);
   const seo = category ? seoMetadataFor(category, "en") : undefined;
   const title = seo?.title || (category ? categoryName(category) : "Category");
   const description = seo?.description || category?.contentEn || undefined;
-  const alternates = languageAlternates(`/category/${slug}`);
+  const page = pageFromParam((await searchParams)?.page);
+  const path = listingPath(`/category/${slug}`, { page: String(page) });
+  const alternates = languageAlternates(path, "en");
+  const canonical = page === 1 && seo?.languageCode === "en" && seo.canonicalPath || localizedPath("en", path);
   const socialImage = category?.featuredImage?.publicUrl
     || website?.defaultSocialImageMediaFile?.publicUrl
     || "/uploads/2026/02/Screenshot-2026-02-24-at-18.19.01.png";
@@ -32,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: {...alternates, canonical: seo?.canonicalPath || alternates.canonical},
+    alternates: {...alternates, canonical},
     robots: seo?.robots ? {
       index: !seo.robots.startsWith("noindex"),
       follow: !seo.robots.endsWith("nofollow")
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       type: "website",
-      url: `/category/${slug}`,
+      url: canonical, locale: openGraphLocales.en,
       images: [{ url: socialImageUrl, alt: title }]
     },
     twitter: { card: "summary_large_image", title, description, images: [{ url: socialImageUrl, alt: title }] }
@@ -52,11 +55,13 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const requestedPage = pageFromParam((await searchParams)?.page);
   const [postPage, recentPosts, archives, categories] = await Promise.all([
-    getPostPage({ category: slug, page: requestedPage, itemPerPage: 15, languageCode: "en" }).catch(() => ({ currentPage: requestedPage, pageCount: 0, itemCount: 0, data: [] })),
+    getPostPage({ category: slug, page: requestedPage, itemPerPage: 15, languageCode: "en" }),
     getRecentPosts(5).catch(() => []),
     getPostArchives(12).catch(() => []),
     getCategories().catch(() => [])
   ]);
+  checkPage(requestedPage, postPage);
+  const path = listingPath(`/category/${slug}`, { page: String(requestedPage) });
   const category = categories.find((item) => item.slug === slug);
   const title = category ? categoryName(category) : "Category";
   const breadcrumbs = [
@@ -69,7 +74,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <JsonLd
         data={[
           breadcrumbJsonLd(breadcrumbs),
-          collectionPageJsonLd({ title, description: category?.contentEn, path: `/category/${slug}` }),
+          collectionPageJsonLd({ title, description: category?.contentEn, path }),
           itemListJsonLd(postPage.data.map((post) => ({
             name: post.titleEn || post.titleTr || post.titlePt || post.slug,
             href: `/${post.slug}`

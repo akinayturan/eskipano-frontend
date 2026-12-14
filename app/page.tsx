@@ -7,8 +7,8 @@ type Props = {
   searchParams?: Promise<{ archive?: string; page?: string }>;
 };
 
-export async function generateMetadata(): Promise<Metadata> {
-  return getHomePageMetadata("en");
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return getHomePageMetadata("en", await searchParams);
 }
 
 export default async function HomePage({ searchParams }: Props) {

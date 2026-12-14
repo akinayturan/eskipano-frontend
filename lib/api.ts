@@ -59,6 +59,7 @@ export type Post = {
   contentPt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
+  updatedAt?: string | null;
   seoMetadata?: SeoMetadata[];
   featuredImage?: MediaFile | null;
   categories: Category[];
@@ -88,6 +89,7 @@ export type Page = {
   contentPt?: string | null;
   status: "Draft" | "Scheduled" | "Published" | "Archived";
   publishedAt?: string | null;
+  updatedAt?: string | null;
   seoMetadata?: SeoMetadata[];
   featuredImage?: MediaFile | null;
 };

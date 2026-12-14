@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     default: "Eski Pano",
     template: "%s | Eski Pano"
   },
-  description: "Retro, history and vintage stories in English, Turkish and Brazilian Portuguese.",
+  description: "Retro, history and vintage stories in English, Turkish and European Portuguese.",
   robots: {
     index: true,
     follow: true
