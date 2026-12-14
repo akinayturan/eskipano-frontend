@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { Content, hasShortcode } from "@/components/Content";
 import Pagination from "@/components/Pagination";
-import { PostGrid } from "@/components/PostGrid";
+import { HomePostList } from "./HomePostList";
 import { getCategories, getDefaultWebsite, getPage, getPostPage, mediaUrl, plainText, seoMetadataForLocale, type PaginatedResponse, type Post } from "@/lib/api";
 import { languageAlternates, localeTag, localizedCategoryName, localizedContent, localizedPath, localizedTitle, text, type Locale } from "@/lib/locale";
 import { pageFromParam } from "@/lib/pagination";
@@ -140,7 +140,7 @@ function ArticleListing({locale, archive, archiveTitle, posts, pagination}: {
 }) {
   return <>
     {archiveTitle ? <section className="section-heading"><h2>{archiveTitle}</h2></section> : null}
-    <PostGrid posts={posts} locale={locale} />
+    <HomePostList posts={posts} locale={locale} />
     <Pagination data={pagination} itemPerPage={15} locale={locale} pathname={localizedPath(locale)} searchParams={{archive}} />
   </>;
 }
