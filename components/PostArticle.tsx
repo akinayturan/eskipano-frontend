@@ -27,6 +27,7 @@ export function buildPostMetadata(post: Post, locale: Locale = "en"): Metadata {
     robots: robotsMetadata(seo?.robots),
     openGraph: {
       locale: openGraphLocales[locale],
+      alternateLocale: Object.values(openGraphLocales).filter((value) => value !== openGraphLocales[locale]),
       title,
       description,
       url: seo?.canonicalPath || path,

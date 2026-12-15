@@ -45,6 +45,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       description,
       type: "website",
       url: canonical, locale: openGraphLocales.en,
+      alternateLocale: Object.values(openGraphLocales).filter((value) => value !== openGraphLocales.en),
       images: [{ url: socialImageUrl, alt: title }]
     },
     twitter: { card: "summary_large_image", title, description, images: [{ url: socialImageUrl, alt: title }] }

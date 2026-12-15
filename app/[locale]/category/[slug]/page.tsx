@@ -36,7 +36,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       index: !seo.robots.startsWith("noindex"),
       follow: !seo.robots.endsWith("nofollow")
     } : undefined,
-    openGraph: { title, description, type: "website", url: canonical, locale: openGraphLocales[locale], images: [{ url: socialImageUrl, alt: title }] },
+    openGraph: { title, description, type: "website", url: canonical, locale: openGraphLocales[locale], alternateLocale: Object.values(openGraphLocales).filter((value) => value !== openGraphLocales[locale]), images: [{ url: socialImageUrl, alt: title }] },
     twitter: { card: "summary_large_image", title, description, images: [{ url: socialImageUrl, alt: title }] }
   };
 }
