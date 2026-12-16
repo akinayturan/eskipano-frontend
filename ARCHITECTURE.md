@@ -54,13 +54,19 @@ NEXT_PUBLIC_SITE_URL=https://eskipano.com
 NEXT_PUBLIC_GOOGLE_ANALYTICS_ID=G-64Z0WSB16W
 ```
 
-The Gitea deploy workflow must provide these values because Next.js inlines
+The GitHub Actions workflow provides these values because Next.js inlines
 `NEXT_PUBLIC_*` variables during build.
+
+Pushes to `main` and pull requests run the build. A `v*` tag also packages the
+standalone server, deploys it over SSH, and creates a GitHub release after
+deployment succeeds. Configure `DEPLOY_SSH_KEY` for the deployment account and
+`DEPLOY_KNOWN_HOSTS` with the verified SSH host key for `y.robinsoft.org`.
 
 ## Validation
 
 Run from this folder:
 
 ```bash
-bun run build
+npm ci
+npm run build
 ```

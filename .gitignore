@@ -8,4 +8,4 @@ dist/
 *.log
 .idea
 .DS_Store
-package-lock.json
+bun.lock
